@@ -2401,6 +2401,21 @@ pub fn topology_summary_string(cfg: &Config) -> String {
 mod tests {
     use super::*;
 
+    /// Deterministic probe for the flow tests: the wizard must not depend on
+    /// whatever is listening on the developer/CI machine (a reachable database
+    /// adds a prompt and shifts the scripted answers). The topology tests pass
+    /// their own probe explicitly.
+    fn run_mode_with_config(
+        mode: Mode,
+        cfg: Config,
+        prompt: &mut CursorPrompt,
+    ) -> Result<Outcome, WizardError> {
+        let probe = ScriptedDbProbe::new(DbProbeOutcome::Unreachable {
+            reason: "flow test: no database".to_string(),
+        });
+        super::run_mode_with_config_and_probe(mode, cfg, prompt, &probe)
+    }
+
     /// Wizard flows create CWD-relative artifacts (`logs/` mkdir, the
     /// ticketing config write) — every flow test runs inside a temp CWD,
     /// serialized by this lock (lane-A convention for env/cwd globals).
