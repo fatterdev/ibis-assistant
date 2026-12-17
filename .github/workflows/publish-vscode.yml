@@ -6,7 +6,8 @@ name: publish-vscode
 # VS Marketplace uses OIDC trusted publishing by default; `use_pat=true` falls
 # back to an Azure DevOps Marketplace PAT in the `VSCE_PAT` secret. The MCP
 # registry uses GitHub OIDC (`id-token: write`); Open VSX still requires a PAT
-# in the `OPEN_VSX_TOKEN` secret.
+# in the `OVSX_PAT` secret for the first publish (trusted publishing needs an
+# existing active version).
 
 on:
   workflow_dispatch:
@@ -81,7 +82,7 @@ jobs:
       - name: Publish to Open VSX
         if: ${{ inputs.openvsx }}
         env:
-          OPEN_VSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: npx --yes ovsx@1.5.0 publish --no-dependencies
         working-directory: vscode-extension
 
