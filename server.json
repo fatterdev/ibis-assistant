@@ -1,20 +1,13 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.fatterdev/ibis",
-  "display_name": "Ibis Assistant",
   "title": "Ibis Assistant",
   "description": "Living project memory for real codebases: typed memory, forensics, logs and tickets over MCP.",
   "version": "0.3.0",
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "http://127.0.0.1:3030/mcp",
-      "description": "Personal daemon started with `ibis run` (loopback; shared between IDEs).",
-      "headers": []
-    }
-  ],
+  "websiteUrl": "https://fatterdev.github.io/ibis-assistant/",
   "repository": {
     "url": "https://github.com/fatterdev/ibis-assistant",
-    "source": "github"
+    "source": "github",
+    "id": "1500140134"
   }
 }
