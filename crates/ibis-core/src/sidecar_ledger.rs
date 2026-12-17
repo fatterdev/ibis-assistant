@@ -408,8 +408,29 @@ mod imp {
         None
     }
 
+    /// `/proc/<pid>/stat` state `Z`: the process exited but its parent has not
+    /// reaped it; it is not alive for reconciliation purposes.
+    #[cfg(target_os = "linux")]
+    fn is_zombie(pid: u32) -> bool {
+        let Ok(text) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
+            return false;
+        };
+        let Some((_, after)) = text.rsplit_once(')') else {
+            return false;
+        };
+        after.split_whitespace().next() == Some("Z")
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn is_zombie(_pid: u32) -> bool {
+        false
+    }
+
     pub fn pid_exists(pid: u32) -> bool {
         if pid == 0 || pid > i32::MAX as u32 {
+            return false;
+        }
+        if is_zombie(pid) {
             return false;
         }
         // kill(pid, 0): 0 = alive; EPERM also implies alive (an unprobeable
@@ -426,6 +447,9 @@ mod imp {
     /// Unix liveness: the `/proc` start-time match when the source exists
     /// (Linux), existence-only otherwise (macOS degradation).
     pub fn process_alive_raw(pid: u32, start_time: u64) -> bool {
+        if is_zombie(pid) {
+            return false;
+        }
         match process_start_time(pid) {
             Some(actual) => actual == start_time || start_time == 0,
             None => pid_exists(pid),
