@@ -46,6 +46,9 @@ COPY crates/ibis-search/Cargo.toml          crates/ibis-search/Cargo.toml
 COPY crates/ibis-ticketing/Cargo.toml       crates/ibis-ticketing/Cargo.toml
 COPY crates/ibis-repopr/Cargo.toml          crates/ibis-repopr/Cargo.toml
 COPY crates/ibis-optimization/Cargo.toml    crates/ibis-optimization/Cargo.toml
+COPY crates/ibis-decide/Cargo.toml          crates/ibis-decide/Cargo.toml
+COPY crates/ibis-agents/Cargo.toml          crates/ibis-agents/Cargo.toml
+COPY crates/ibis-log-sink/Cargo.toml        crates/ibis-log-sink/Cargo.toml
 COPY crates/ibis-settings/Cargo.toml        crates/ibis-settings/Cargo.toml
 COPY crates/ibis-wizard/Cargo.toml          crates/ibis-wizard/Cargo.toml
 COPY crates/ibis-cli/Cargo.toml             crates/ibis-cli/Cargo.toml
@@ -57,7 +60,8 @@ COPY crates/xtask/Cargo.toml                crates/xtask/Cargo.toml
 # Stub targets satisfy the workspace resolution and the path-dependency
 # graph; the real sources overwrite them in the next layer.
 RUN set -eu; \
-    libs="ibis-core ibis-logger ibis-git ibis-db ibis-ai \
+    libs="ibis-core ibis-logger ibis-git ibis-db ibis-ai ibis-decide ibis-agents \
+          ibis-log-sink \
           ibis-ingest-git ibis-ingest-code ibis-ingest-logs ibis-ingest-dynamic \
           ibis-ingest-redmine ibis-search ibis-ticketing ibis-repopr \
           ibis-optimization ibis-settings ibis-wizard ibis-cli ibis-httpserver \
