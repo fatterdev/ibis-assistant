@@ -1,0 +1,114 @@
+---
+import Callout from "../../components/Callout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import { nextFeature } from "../../data/journey.mjs";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Forensics";
+const description =
+  "Ask why code changed, what a change breaks, and what the graph knew at a given commit: why_changed, blast radius, commit meaning, and as-of questions from one graph.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="features/forensics"
+  step="features"
+  next={nextFeature("features-forensics")}
+>
+  <p class="ibis-kicker">Feature · Understand</p>
+  <p class="ibis-lede">
+    Forensics is the graph earning its keep: not "who touched this line", but
+    why it changed, what depends on it, and what was true at the commit you are
+    debugging.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    A diff tells you what changed. A commit message tells you what the author
+    thought they were doing. Ibis connects both to the files, symbols, tickets,
+    and later changes around them, so an agent can answer change questions from
+    evidence instead of guessing.
+  </p>
+  <ul>
+    <li>
+      <strong>Why did this change?</strong> <code>why_changed</code> walks
+      <code>commit -&gt; changed -&gt; file</code> and returns the commits,
+      authors, and related memory.
+    </li>
+    <li>
+      <strong>What breaks if I change it?</strong> Blast radius follows the
+      graph's edges: files, chunks, imports, and historical co-change.
+    </li>
+    <li>
+      <strong>What did the graph know at commit R?</strong> The commit-meaning
+      temporal layer stores per-commit message and patch embeddings
+      (<code>commit_chunk</code>) and supports as-of queries and currentness
+      gates.
+    </li>
+    <li>
+      <strong>Which decision explains this?</strong> Typed memory on the same
+      graph is retrieved with vector, time, keyword, and graph context.
+    </li>
+  </ul>
+
+  <h2>How to use it</h2>
+  <CodeBlock
+    title="Ingest once, ask many times"
+    code={`ibis ingest code --path ./path/to/project
+ibis ask "What breaks if Prices changes?" --branch main
+ibis ask "Why was the retry budget reduced?" --branch main
+
+# The same surface from an MCP client:
+#   why_changed, ask_project, memory_search, memory_history`}
+  />
+  <p>
+    In an MCP client, ask the question in natural language. The agent chooses
+    <code>why_changed</code>, <code>ask_project</code>, or
+    <code>memory_search</code>; the answer carries the graph evidence, not a
+    plausible story.
+  </p>
+
+  <h2>What you see</h2>
+  <p>
+    Forensics is a protocol surface, so the output is whatever your client
+    renders: a chat answer with citations, a table of commits, or a JSON payload
+    for automation. The graph is the same one the Activity and Runtime views
+    show. The CLI returns structured output when you ask for it:
+  </p>
+  <CodeBlock
+    title="Machine-readable output"
+    lang="bash"
+    code={`ibis ask "What breaks if Prices changes?" --branch main --json
+ibis runtime status --json`}
+  />
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>Ingest first.</strong> Forensics is only as good as the graph.
+        A fresh clone with no <code>ingest code</code> has no chunk edges to
+        follow.
+      </li>
+      <li>
+        <strong>Embeddings matter.</strong> Commit-meaning retrieval uses the
+        embedding provider; a missing or unreachable provider degrades the
+        semantic half of the answer.
+      </li>
+      <li>
+        <strong>Not a crystal ball.</strong> The graph reports evidence and
+        confidence; it does not promise that a historical decision is still
+        correct.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The model behind the temporal layer is
+    <a href={withBase("/docs/commit-meaning/")}>Commit meaning</a>; the
+    vocabulary is in <a href={withBase("/docs/naming/")}>Naming</a>. Next:
+    <a href={withBase("/features/logs/")}>log analysis</a> - bring production
+    evidence into the same graph.
+  </p>
+</ProductPage>

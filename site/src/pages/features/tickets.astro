@@ -1,0 +1,99 @@
+---
+import Callout from "../../components/Callout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import { nextFeature } from "../../data/journey.mjs";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Tickets and PRs";
+const description =
+  "Connect Redmine, Jira, and Azure DevOps to Ibis Assistant: ticket_* tools for search, create, update, comment, assign, transition, and repo_pr_* for pull requests, linked to the commits and files they touch.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="features/tickets"
+  step="features"
+  next={nextFeature("features-tickets")}
+>
+  <p class="ibis-kicker">Feature · Connect</p>
+  <p class="ibis-lede">
+    An issue is a claim about the code. Ibis makes that claim part of the graph:
+    search, read, create, update, and close tickets from the same MCP surface
+    that already knows the commits and files.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    Agents can write code but often cannot see the ticket that explains it.
+    Ibis exposes the tracker as MCP tools, so an agent can find the issue, read
+    the acceptance criteria, leave a comment with the fix, mark it resolved, and
+    open the PR - without a second integration.
+  </p>
+  <ul>
+    <li><strong>Redmine, Jira, Azure DevOps.</strong> One tool surface, provider-specific credentials.</li>
+    <li><strong>Read and write.</strong> Search, get, create, update, comment, assign, transition, resolve, close, reopen.</li>
+    <li><strong>Pull requests.</strong> <code>repo_pr_create</code> and <code>repo_pr_complete</code> with optional ticket ids and auto-detection from branch, title, or description.</li>
+    <li><strong>Provenance.</strong> The ticket link is another edge on the same graph as the commit and the file.</li>
+  </ul>
+
+  <h2>How to use it</h2>
+  <p>
+    Configure the providers once in <code>config/ticketing_config.json</code>
+    (use the example as a template). Credentials can also be passed per request
+    with headers:
+  </p>
+  <CodeBlock
+    title="Provider headers"
+    code={`Redmine:      X-Redmine-API-Key
+Jira:         X-Jira-Email, X-Jira-API-Token
+Azure DevOps: X-Azure-DevOps-PAT
+              X-Azure-DevOps-Org, X-Azure-DevOps-Project, X-Azure-DevOps-Repo (optional routing)`}
+  />
+  <p>
+    Then ask the agent, or call the tools directly:
+  </p>
+  <CodeBlock
+    title="The ticket workflow"
+    code={`ticket_get_capabilities
+ticket_search / ticket_search_my
+ticket_get
+ticket_create / ticket_update / ticket_add_comment
+ticket_assign / ticket_transition
+ticket_mark_resolved / ticket_mark_closed / ticket_reopen
+repo_pr_create / repo_pr_complete`}
+  />
+  <p>
+    A typical loop: <code>ticket_search</code> to find the issue,
+    <code>ticket_get</code> to read it, implement the change, comment with the
+    fix, <code>ticket_mark_resolved</code>, then <code>repo_pr_create</code>.
+    When the PR is reviewed, <code>ticket_mark_closed</code> or
+    <code>ticket_reopen</code>.
+  </p>
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>Credentials are yours.</strong> Tokens live in the local config
+        or the per-request headers; Ibis does not host them.
+      </li>
+      <li>
+        <strong>Legacy names are gone.</strong> Use <code>ticket_*</code> only;
+        the old <code>redmine_*</code> tools are removed.
+      </li>
+      <li>
+        <strong>Provider permissions still apply.</strong> If the token cannot
+        transition a ticket, Ibis returns the provider error; it does not
+        bypass the tracker's workflow.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The full surface is in
+    <a href={withBase("/docs/tickets/")}>Tickets and PRs</a>. Next:
+    <a href={withBase("/features/activity/")}>Activity and operations</a> - see
+    what the agents are doing while they do it.
+  </p>
+</ProductPage>

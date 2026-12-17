@@ -1,0 +1,10 @@
+---
+const { caption } = Astro.props;
+---
+
+<div class="ibis-table-wrap">
+  <table class="ibis-table">
+    <slot />
+  </table>
+  {caption && <p class="ibis-table-caption">{caption}</p>}
+</div>

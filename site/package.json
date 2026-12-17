@@ -1,0 +1,41 @@
+{
+  "name": "@ibis-assistant/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Public product site and documentation for Ibis Assistant.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "dev": "npm run sync && npm run build:og && npm run build:rss && npm run build:llms && astro dev",
+    "build": "npm run check:i18n && npm run check:content && npm run sync && npm run build:og && npm run build:rss && npm run build:llms && astro build && npm run build:domain && npm run build:versions",
+    "preview": "astro preview",
+    "sync": "npm run sync:assets && npm run sync:docs",
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "sync:docs": "node scripts/sync-docs.mjs",
+    "build:og": "node scripts/build-og.mjs",
+    "build:rss": "node scripts/build-rss.mjs",
+    "build:llms": "node scripts/build-llms.mjs",
+    "build:domain": "node scripts/write-cname.mjs",
+    "build:versions": "node scripts/build-versions.mjs",
+    "shots": "node scripts/build-screenshots.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:private": "node scripts/check-private.mjs",
+    "test:a11y": "node scripts/test-a11y.mjs",
+    "test:budget": "node scripts/test-budget.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6"
+  }
+}

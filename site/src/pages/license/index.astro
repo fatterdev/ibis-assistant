@@ -1,0 +1,62 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ProductNav from "../../components/ProductNav.astro";
+import { readRepoFile } from "../../data/repo.mjs";
+import { ogUrlFor } from "../../data/og.mjs";
+import { siteUrl, withBase } from "../../data/site.mjs";
+import { jsonLdHead, socialHead, techArticleLd } from "../../data/structured-data.mjs";
+
+const title = "License and notices";
+const description =
+  "Ibis Assistant is licensed under the Apache License, Version 2.0. The NOTICE carries the attribution requirements for redistributions.";
+
+const license = readRepoFile("LICENSE");
+const notice = readRepoFile("NOTICE");
+const imageUrl = new URL(ogUrlFor("license"), `${siteUrl}/`).href;
+const head = [
+  ...socialHead({ imageUrl, title, description }),
+  ...jsonLdHead(techArticleLd({ title, description, slug: "license" })),
+];
+---
+
+<StarlightPage
+  frontmatter={{ title, description, head, tableOfContents: false }}
+  hasSidebar={false}
+>
+  <ProductNav current="license" />
+  <div class="ibis-page">
+    <p class="ibis-kicker">Project</p>
+    <p class="ibis-lede">
+      Apache-2.0. Redistributions retain the copyright, patent, trademark, and
+      attribution notices in the NOTICE. The Ibis Assistant name, logo, and
+      visual identity are excluded from the license grant per Apache-2.0 §6.
+    </p>
+
+    <h2>LICENSE</h2>
+    <pre class="ibis-license" tabindex="0" aria-label="Apache License 2.0 text">{license}</pre>
+
+    <h2>NOTICE</h2>
+    <pre class="ibis-license" tabindex="0" aria-label="NOTICE text">{notice}</pre>
+
+    <p>
+      Back to <a href={withBase("/about/")}>About</a> or
+      <a href={withBase("/")}>the product site</a>.
+    </p>
+  </div>
+</StarlightPage>
+
+<style>
+  .ibis-license {
+    max-height: 36rem;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--ibis-border);
+    border-radius: 0.5rem;
+    background: var(--ibis-card-bg);
+    color: var(--sl-color-text);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+</style>

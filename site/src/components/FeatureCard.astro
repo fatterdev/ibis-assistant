@@ -1,0 +1,12 @@
+---
+import { withBase } from "../data/site.mjs";
+
+const { title, body, href, tag } = Astro.props;
+---
+
+<a class="ibis-card" href={withBase(href)}>
+  {tag && <span class="ibis-card-tag">{tag}</span>}
+  <h3>{title}</h3>
+  <p>{body}</p>
+  <span class="ibis-card-more">Read more <span aria-hidden="true">→</span></span>
+</a>

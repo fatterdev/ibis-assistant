@@ -1,0 +1,775 @@
+/* Ibis Assistant site theme.
+   No remote fonts: the site uses the reader's system UI stack, with Inter and
+   JetBrains Mono first when they are installed locally. */
+
+:root {
+  --sl-font:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --sl-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "Cascadia Code",
+    "Segoe UI Mono", Menlo, Consolas, monospace;
+
+  --sl-color-accent-low: #0b3a3d;
+  --sl-color-accent: #2fa39a;
+  --sl-color-accent-high: #7fe0d6;
+  --sl-color-white: #f7f2e7;
+
+  --ibis-teal: #2fa39a;
+  --ibis-teal-deep: #0e7c74;
+  --ibis-teal-soft: #d7efec;
+  --ibis-ink: #102a2c;
+  --ibis-paper: #f7f2e7;
+  --ibis-border: var(--sl-color-hairline);
+  --ibis-card-bg: var(--sl-color-bg-nav);
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d7efec;
+  --sl-color-accent: #0e7c74;
+  --sl-color-accent-high: #0a5f59;
+  --sl-color-white: #102a2c;
+  --ibis-teal: #0e7c74;
+  --ibis-teal-deep: #0a5f59;
+  --ibis-teal-soft: #e7f6f3;
+  --ibis-ink: #102a2c;
+  --ibis-paper: #ffffff;
+}
+
+/* Keep keyboard focus visible on every surface, including the landing page. */
+:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+
+/* Starlight renders the visible "Ctrl K" hint inside the search button but
+   names the button only "Search"; axe reports the visible-text/name mismatch.
+   The shortcut keeps working, the duplicate hint does not render. */
+site-search button[data-open-modal] kbd {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ nav */
+
+.ibis-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 2rem;
+  padding: 0.6rem 0 0.9rem;
+  border-bottom: 1px solid var(--ibis-border);
+}
+
+.ibis-nav-label {
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ibis-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ibis-nav-links a {
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.ibis-nav-links a:hover,
+.ibis-nav-links a[aria-current="page"] {
+  color: var(--sl-color-text-accent);
+}
+
+.ibis-nav-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35rem;
+}
+
+.ibis-nav-github {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.45rem;
+}
+
+/* --------------------------------------------------------------- landing */
+
+.ibis-landing {
+  display: grid;
+  gap: 4rem;
+  padding-block: 1rem 3rem;
+}
+
+.ibis-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.ibis-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-sm);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ibis-hero h1 {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(2.3rem, 5.6vw, 4rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.ibis-lede {
+  max-width: 56ch;
+  margin: 1.25rem 0 0;
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-lg);
+  line-height: 1.62;
+}
+
+.ibis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.ibis-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.5rem;
+  color: var(--sl-color-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.ibis-button:hover {
+  border-color: var(--sl-color-accent-high);
+  color: var(--sl-color-text-accent);
+}
+
+.ibis-button-primary {
+  border-color: #0e7c74;
+  background: #0e7c74;
+  color: #fff;
+}
+
+.ibis-button-primary:hover {
+  border-color: #0a5f59;
+  background: #0a5f59;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .ibis-button-primary {
+  border-color: #7fe0d6;
+  background: #7fe0d6;
+  color: #06282b;
+}
+
+:root[data-theme="dark"] .ibis-button-primary:hover {
+  border-color: #a7f3e9;
+  background: #a7f3e9;
+  color: #06282b;
+}
+
+.ibis-button-quiet {
+  border-color: transparent;
+}
+
+.ibis-note {
+  margin: 1rem 0 0;
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+}
+
+.ibis-hero-figure {
+  margin: 0;
+}
+
+.ibis-hero-figure .ibis-shot {
+  margin: 0;
+}
+
+.ibis-hero-figure img {
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.18);
+}
+
+/* ------------------------------------------------------------- sections */
+
+.ibis-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.ibis-section > h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.ibis-kicker {
+  margin: 0;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ibis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ibis-grid-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ibis-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.75rem;
+  background: var(--ibis-card-bg);
+  color: var(--sl-color-text);
+  text-decoration: none;
+}
+
+.ibis-card:hover {
+  border-color: var(--sl-color-accent-high);
+}
+
+.ibis-card h3 {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+}
+
+.ibis-card p {
+  margin: 0;
+  color: var(--sl-color-text);
+  line-height: 1.55;
+}
+
+.ibis-card-tag {
+  align-self: flex-start;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ibis-border);
+  border-radius: 999px;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 650;
+}
+
+.ibis-card-more {
+  margin-top: auto;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-sm);
+  font-weight: 650;
+}
+
+/* --------------------------------------------------------------- pipeline */
+
+.ibis-pipeline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ibis-pipeline-stage {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.75rem;
+  background: var(--ibis-card-bg);
+}
+
+.ibis-pipeline-stage.is-core {
+  border-color: var(--sl-color-accent);
+}
+
+.ibis-pipeline-kicker {
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ibis-pipeline-stage strong {
+  font-size: var(--sl-text-lg);
+}
+
+.ibis-pipeline-stage span:last-child {
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+}
+
+.ibis-pipeline-arrow {
+  align-self: center;
+  color: var(--sl-color-accent-high);
+  font-size: 1.5rem;
+}
+
+/* ------------------------------------------------------------------ rail */
+
+.ibis-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ibis-rail-stop a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.75rem;
+  background: var(--ibis-card-bg);
+  color: var(--sl-color-text);
+  text-decoration: none;
+}
+
+.ibis-rail-stop a:hover,
+.ibis-rail-stop.is-current a {
+  border-color: var(--sl-color-accent);
+}
+
+.ibis-rail-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+  color: #fff;
+  font-size: var(--sl-text-sm);
+  font-weight: 750;
+}
+
+.ibis-rail-kicker {
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ibis-rail-stop strong {
+  font-size: var(--sl-text-base);
+}
+
+.ibis-rail-body {
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+}
+
+/* ----------------------------------------------------------------- strips */
+
+.ibis-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 0.9rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sl-color-accent) 16%, transparent),
+    transparent 70%
+  );
+}
+
+.ibis-strip-quiet {
+  border-color: var(--ibis-border);
+  background: var(--ibis-card-bg);
+}
+
+.ibis-strip > div {
+  max-width: 58ch;
+}
+
+.ibis-strip h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  letter-spacing: -0.02em;
+}
+
+.ibis-strip p:last-child {
+  margin-bottom: 0;
+  color: var(--sl-color-text);
+}
+
+.ibis-strip-kicker {
+  margin: 0;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The landing and the product pages own their next-step CTAs; Starlight's
+   sidebar pagination would add a second, unrelated bar at the bottom. The docs
+   pages keep it: there the sidebar order is the reading order. */
+main:has(.ibis-landing) .pagination-links,
+main:has(.ibis-page) .pagination-links {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ page */
+
+.ibis-page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding-bottom: 1rem;
+}
+
+.ibis-page-wide {
+  max-width: 68rem;
+}
+
+.ibis-page > .ibis-kicker {
+  margin-top: 0.25rem;
+}
+
+.ibis-page h2 {
+  margin: 2.5rem 0 0.85rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  letter-spacing: -0.02em;
+}
+
+.ibis-page h3 {
+  margin: 1.75rem 0 0.6rem;
+  font-size: var(--sl-text-lg);
+}
+
+.ibis-page p,
+.ibis-page li {
+  color: var(--sl-color-text);
+  line-height: 1.68;
+}
+
+.ibis-page ul,
+.ibis-page ol {
+  padding-left: 1.3rem;
+}
+
+.ibis-page li + li {
+  margin-top: 0.35rem;
+}
+
+.ibis-page a {
+  color: var(--sl-color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ibis-page code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.92em;
+}
+
+.ibis-page .ibis-actions {
+  margin-top: 1.5rem;
+}
+
+/* --------------------------------------------------------------- callout */
+
+.ibis-callout {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ibis-border);
+  border-left: 4px solid var(--sl-color-accent);
+  border-radius: 0.5rem;
+  background: var(--ibis-card-bg);
+}
+
+.ibis-callout-warning {
+  border-left-color: #d18616;
+}
+
+.ibis-callout-honest {
+  border-left-color: #8fb8b4;
+}
+
+.ibis-callout-label {
+  margin: 0;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ibis-callout-body p:first-child {
+  margin-top: 0;
+}
+
+.ibis-callout-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------- screenshots */
+
+.ibis-shot {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.5rem 0;
+}
+
+.ibis-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ibis-border);
+  border-radius: 0.75rem;
+}
+
+.ibis-shot figcaption {
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+}
+
+.ibis-shot-missing {
+  padding: 2rem;
+  border: 1px dashed var(--ibis-border);
+  border-radius: 0.75rem;
+  color: var(--sl-color-text);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ code */
+
+.ibis-code {
+  margin: 1.25rem 0;
+}
+
+.ibis-code .expressive-code {
+  margin: 0;
+}
+
+/* ----------------------------------------------------------------- table */
+
+.ibis-table-wrap {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+
+.ibis-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sl-text-sm);
+}
+
+.ibis-table th,
+.ibis-table td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ibis-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ibis-table th {
+  background: var(--ibis-card-bg);
+  color: var(--sl-color-white);
+}
+
+.ibis-table-caption {
+  margin: 0.5rem 0 0;
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+}
+
+/* --------------------------------------------------------------- next step */
+
+.ibis-next {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 56rem;
+  margin: 2.5rem auto 0;
+  padding: 1.5rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 0.9rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sl-color-accent) 14%, transparent),
+    transparent 70%
+  );
+}
+
+.ibis-next-kicker {
+  margin: 0;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ibis-next h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+}
+
+.ibis-next p {
+  margin: 0;
+  color: var(--sl-color-text);
+}
+
+.ibis-next .ibis-button {
+  justify-self: start;
+  margin-top: 0.4rem;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.ibis-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ibis-border);
+  color: var(--sl-color-text);
+  font-size: var(--sl-text-sm);
+}
+
+.ibis-footer p {
+  margin: 0;
+}
+
+.ibis-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ibis-footer a {
+  color: var(--sl-color-text);
+  text-decoration: none;
+}
+
+.ibis-footer a:hover {
+  color: var(--sl-color-text-accent);
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 64rem) {
+  .ibis-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .ibis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ibis-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ibis-pipeline {
+    grid-template-columns: 1fr;
+  }
+
+  .ibis-pipeline-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 42rem) {
+  .ibis-landing {
+    gap: 2.75rem;
+  }
+
+  .ibis-grid,
+  .ibis-grid-two,
+  .ibis-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .ibis-strip {
+    padding: 1.25rem;
+  }
+
+  .ibis-nav {
+    align-items: flex-start;
+  }
+}
+
+/* ------------------------------------------------------------------ print */
+
+@media print {
+  .ibis-nav,
+  .ibis-next,
+  .ibis-footer {
+    display: none !important;
+  }
+
+  .ibis-page a,
+  .ibis-landing a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

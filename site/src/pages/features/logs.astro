@@ -1,0 +1,124 @@
+---
+import Callout from "../../components/Callout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import Screenshot from "../../components/Screenshot.astro";
+import { nextFeature } from "../../data/journey.mjs";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Log analysis";
+const description =
+  "Version-aware log analysis: recursive watch, static and ast-grep analysis first, AI on the residual, file/location/cause reports, repeats promoted back into rules, and a non-blocking log sink.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="features/logs"
+  step="features"
+  next={nextFeature("features-logs")}
+>
+  <p class="ibis-kicker">Feature · Diagnose</p>
+  <p class="ibis-lede">
+    A stack trace without a version is a story without a setting. Ibis analyzes
+    logs against the commit, the rule set, and the code that produced them -
+    then keeps the cause, not the raw stream.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    Log analysis usually means grepping a file and guessing. Ibis watches log
+    sources, matches known patterns with ast-grep and static rules first, and
+    sends only the residual to the model. The result is a file, location, and
+    cause report that an agent can act on, with the analysis version attached.
+  </p>
+  <ul>
+    <li>
+      <strong>Static and ast-grep first.</strong> Deterministic rules handle the
+      known families; the model is a fallback, not the first move.
+    </li>
+    <li>
+      <strong>Version-aware.</strong> The analysis records the commit, rule set,
+      and runtime version, so a report from yesterday is still interpretable
+      today.
+    </li>
+    <li>
+      <strong>Repeats promote back into rules.</strong> A pattern that recurs
+      becomes a rule under <code>rules/</code> instead of a repeated model call.
+    </li>
+    <li>
+      <strong>Analyze, not collect.</strong> Raw lines stay in the file or the
+      spool; the graph keeps metadata, locations, and the analysis outcome.
+    </li>
+  </ul>
+
+  <h2>How to use it</h2>
+  <CodeBlock
+    title="Analyze a log"
+    code={`# One-off text or file
+ibis logs analyze --project MyApp --text "ERROR timeout talking to db"
+ibis logs analyze --project MyApp --file ./logs/gateway.log
+
+# Watched sources
+ibis logs sources add --project MyApp --path ./logs --pattern "*.log"
+ibis logs sources list --project MyApp`}
+  />
+  <p>
+    In the IDE, the Activity sidebar shows the analysis progress and the result;
+    the Operations panel keeps the history. A successful analysis can create a
+    memory row (a <code>fix</code> or a <code>gotcha</code>) through the normal
+    review path.
+  </p>
+
+  <Screenshot
+    name="activity-sidebar"
+    alt="The Activity sidebar: a log analysis in progress with a progress bar, code indexing queued behind it, and new discoveries."
+    caption="A watched log analysis shows its progress and result in Activity; the raw lines stay in the file."
+  />
+
+  <h2>The non-blocking sink</h2>
+  <p>
+    Producers can ship NDJSON lines without blocking the application:
+  </p>
+  <CodeBlock
+    title="Ship logs from a service"
+    code={`my-service 2>&1 | ibis logs ship --project MyApp --source gateway
+
+# The sink batches, compresses, retries with backoff, and keeps a local spool.
+# A crash before the drain replays the whole file after restart; the graph sees
+# one log_file row, not duplicates.`}
+  />
+  <p>
+    Python, Node, Java, .NET, and Go wire examples are in
+    <a href={withBase("/docs/log-ingestion/")}>Log ingestion</a>. The HTTP
+    endpoint accepts gzip and an <code>Idempotency-Key</code>, and the version
+    header is added automatically.
+  </p>
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>Not a log database.</strong> Ibis analyzes logs; it does not
+        replace your log store. Raw lines stay in the file or spool.
+      </li>
+      <li>
+        <strong>The model is optional.</strong> With no AI provider, static and
+        ast-grep analysis still runs; the residual is reported as unclassified
+        instead of guessed.
+      </li>
+      <li>
+        <strong>One writer per <code>logs_root</code>.</strong> File-first
+        ownership and the spool drainer are single-writer by design; HA log
+        ingest is out of scope for v1.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The pipeline is documented in
+    <a href={withBase("/docs/logs/")}>Log analysis</a> and
+    <a href={withBase("/docs/log-ingestion/")}>Log ingestion</a>. Next:
+    <a href={withBase("/features/tickets/")}>tickets and PRs</a> - connect the
+    issue to the change.
+  </p>
+</ProductPage>

@@ -1,0 +1,85 @@
+---
+import ProductPage from "../components/ProductPage.astro";
+import { parseChangelog } from "../data/changelog.mjs";
+import { site, withBase } from "../data/site.mjs";
+
+const title = "Changelog";
+const description =
+  "Every Ibis Assistant release, newest first: fixes, features, and the pre-1.0 changes that matter. The same file feeds the RSS feed.";
+
+const releases = parseChangelog();
+---
+
+<ProductPage title={title} description={description} slug="changelog" step="changelog" next={null}>
+  <p class="ibis-kicker">Project</p>
+  <p class="ibis-lede">
+    Every release, newest first. The changelog is the source of truth for what
+    shipped; the site renders it directly from <code>CHANGELOG.md</code>.
+  </p>
+
+  <p>
+    Subscribe to the <a href={withBase("/changelog.xml")}>RSS feed</a>. The
+    <a href={withBase("/roadmap/")}>roadmap</a> states the direction without
+    dates.
+  </p>
+
+  {releases.map((release) => (
+    <section class="ibis-release">
+      <h2>
+        {release.version}
+        {release.date && <span class="ibis-release-date">{release.date}</span>}
+        {!release.released && <span class="ibis-release-tag">Unreleased</span>}
+      </h2>
+      <div class="ibis-release-body" set:html={release.html} />
+    </section>
+  ))}
+
+  <p>
+    Older releases are in the <a href={site.releases}>GitHub releases</a> and in
+    <a href={`${site.repo}/blob/main/CHANGELOG.md`}>the changelog file</a>.
+  </p>
+</ProductPage>
+
+<style>
+  .ibis-release {
+    margin-top: 2rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--ibis-border);
+  }
+
+  .ibis-release h2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .ibis-release-date {
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-sm);
+    font-weight: 400;
+  }
+
+  .ibis-release-tag {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--ibis-border);
+    border-radius: 999px;
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-xs);
+    font-weight: 650;
+  }
+
+  .ibis-release-body :global(ul) {
+    padding-left: 1.3rem;
+  }
+
+  .ibis-release-body :global(li) {
+    margin-top: 0.35rem;
+    line-height: 1.62;
+  }
+
+  .ibis-release-body :global(code) {
+    font-family: var(--sl-font-mono);
+    font-size: 0.92em;
+  }
+</style>

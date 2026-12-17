@@ -1,0 +1,115 @@
+---
+import Callout from "../../components/Callout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import { nextFeature } from "../../data/journey.mjs";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Command line";
+const description =
+  "The Ibis Assistant CLI: run and start the daemon, ingest, ask, analyze logs, manage typed memory, project to AGENTS.md, run evals, and check health - the same graph from a terminal.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="features/cli"
+  step="features"
+  next={nextFeature("features-cli")}
+>
+  <p class="ibis-kicker">Feature · Automate</p>
+  <p class="ibis-lede">
+    The CLI is a first-class MCP client, not a second product. It talks to the
+    same runtime, writes the same graph, and returns structured output when you
+    need it in a script.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    Agents are interactive; CI, hooks, and cron are not. The CLI exposes the
+    same operations without an IDE: install and start the runtime, ingest a
+    repository, ask a question, analyze a log, capture or review memory, project
+    the memory block into <code>AGENTS.md</code>, and check health.
+  </p>
+
+  <h2>The commands that matter</h2>
+  <CodeBlock
+    title="Runtime"
+    code={`ibis            # first-launch wizard
+ibis config fast # short setup; full for providers, embeddings, projects
+ibis run        # foreground daemon: /mcp + /settings/
+ibis start      # detach the daemon
+ibis stop
+ibis status
+ibis doctor
+ibis runtime status --json`}
+  />
+  <CodeBlock
+    title="Graph and analysis"
+    code={`ibis ingest code --path ./path/to/project
+ibis ask "What breaks if Prices changes?" --branch main
+ibis logs analyze --project MyApp --text "ERROR timeout talking to db"
+ibis logs analyze --project MyApp --file ./logs/gateway.log
+ibis logs ship --project MyApp --source gateway   # stdin -> NDJSON sink`}
+  />
+  <CodeBlock
+    title="Memory"
+    code={`ibis memory add --project MyApp --kind decision --title "MCP transport" --text "Prefer Streamable HTTP at /mcp"
+ibis memory search "auth timeout" --project MyApp --kind fix
+ibis memory session --project MyApp --format text --limit 5 --max-chars 2400 --visibility team
+ibis memory review list --project MyApp
+ibis memory review accept <id> --note "checked against the ADR"
+ibis memory promote <id> --confidence 0.8 --reason "owner stated the decision"
+ibis memory project --target agents-md --project MyApp`}
+  />
+  <CodeBlock
+    title="Health and evaluation"
+    code={`ibis health advice
+ibis dynamics report
+ibis eval observations
+ibis eval retrieval`}
+  />
+
+  <h2>Hooks and automation</h2>
+  <p>
+    One-line IDE hooks call the CLI with the harness transcript; the daemon
+    distills it into typed memory with evidence. The same commands fit a cron
+    job or a CI step:
+  </p>
+  <CodeBlock
+    title="A capture hook"
+    code={`ibis hook copilot          # Copilot agentStop command
+ibis memory capture --transcript ./session.json --project MyApp`}
+  />
+  <p>
+    The bounded session-start recall is also a CLI:
+    <code>ibis memory session --format cursor --hook-payload</code>.
+  </p>
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>Some commands need the daemon.</strong> CLI memory and graph
+        commands call the local server; start it with <code>ibis start</code> or
+        point at a team server.
+      </li>
+      <li>
+        <strong>Evals are for contributors.</strong> The retrieval and
+        observation datasets are pinned in the repository; they are not a
+        user-facing benchmark.
+      </li>
+      <li>
+        <strong>Pre-1.0 surface.</strong> Command names and flags can change
+        before 1.0; the changelog records them.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The runtime and settings guide is
+    <a href={withBase("/docs/settings/")}>AI and settings</a>; the memory
+    commands are in <a href={withBase("/docs/memory/")}>Typed memory</a>. Next:
+    <a href={withBase("/team-server/")}>the team server</a> - share the graph
+    with your team.
+  </p>
+</ProductPage>

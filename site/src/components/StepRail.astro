@@ -1,0 +1,19 @@
+---
+import { withBase } from "../data/site.mjs";
+import { journey } from "../data/journey.mjs";
+
+const { current = "" } = Astro.props;
+---
+
+<ol class="ibis-rail" aria-label="The five-step path">
+  {journey.map((stop) => (
+    <li class:list={["ibis-rail-stop", current === stop.id && "is-current"]}>
+      <a href={withBase(stop.href)} aria-current={current === stop.id ? "step" : undefined}>
+        <span class="ibis-rail-number">{stop.step}</span>
+        <span class="ibis-rail-kicker">{stop.kicker}</span>
+        <strong>{stop.title}</strong>
+        <span class="ibis-rail-body">{stop.body}</span>
+      </a>
+    </li>
+  ))}
+</ol>

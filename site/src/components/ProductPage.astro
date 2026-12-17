@@ -1,0 +1,36 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ProductNav from "./ProductNav.astro";
+import NextStep from "./NextStep.astro";
+import { nextAfter } from "../data/journey.mjs";
+import { ogUrlFor } from "../data/og.mjs";
+import { siteUrl } from "../data/site.mjs";
+import { jsonLdHead, socialHead, techArticleLd } from "../data/structured-data.mjs";
+
+const {
+  title,
+  description,
+  slug,
+  step = "",
+  next = undefined,
+  wide = false,
+} = Astro.props;
+
+const imageUrl = new URL(ogUrlFor(slug), `${siteUrl}/`).href;
+const head = [
+  ...socialHead({ imageUrl, title, description }),
+  ...jsonLdHead(techArticleLd({ title, description, slug })),
+];
+const nextStop = next === null ? null : next ?? nextAfter(step);
+---
+
+<StarlightPage
+  frontmatter={{ title, description, head, tableOfContents: false }}
+  hasSidebar={false}
+>
+  <ProductNav current={step} />
+  <div class:list={["ibis-page", wide && "ibis-page-wide"]}>
+    <slot />
+  </div>
+  {nextStop && <NextStep stop={nextStop} />}
+</StarlightPage>

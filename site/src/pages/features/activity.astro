@@ -1,0 +1,122 @@
+---
+import Callout from "../../components/Callout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import Screenshot from "../../components/Screenshot.astro";
+import { nextFeature } from "../../data/journey.mjs";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Activity and operations";
+const description =
+  "The live Activity sidebar, the wide Operations panel, and the Runtime view: a content-free stream of agent actions, progress, new memories, review, cancel, and the MCP client topology.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="features/activity"
+  step="features"
+  next={nextFeature("features-activity")}
+>
+  <p class="ibis-kicker">Feature · Observe</p>
+  <p class="ibis-lede">
+    Agents work in the background. Activity makes that work visible without
+    leaking what it is working on: progress, failures, new memories, the review
+    queue, and the MCP clients connected to the runtime.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    A long ingest or log analysis used to be a spinner. Activity is a
+    process-local, content-free event bus fed by tool dispatch, progress
+    reporting, resource tasks, and memory writes. The VS Code extension
+    consumes it over SSE (with a polling fallback) and renders three surfaces:
+  </p>
+  <ul>
+    <li>
+      <strong>Activity sidebar.</strong> Needs attention, in progress, new
+      discoveries, product status, and workspace onboarding at a glance.
+    </li>
+    <li>
+      <strong>Operations panel.</strong> The wide master-detail table: status,
+      kind, actor, client, and project filters, local dismiss (7 days), and
+      confirmed archive.
+    </li>
+    <li>
+      <strong>Runtime view.</strong> Server, database, AI providers, health, and
+      MCP clients grouped by actor, client, and session, with copy diagnostics,
+      filter operations, and forget-stale.
+    </li>
+  </ul>
+
+  <Screenshot
+    name="activity-sidebar"
+    alt="The Activity sidebar: workspace onboarding, needs-attention memories, in-progress log analysis and code indexing, new discoveries, and the runtime status line."
+    caption="The sidebar is the at-a-glance surface: what needs review, what is running, and what is new."
+  />
+
+  <Screenshot
+    name="operations"
+    alt="The Operations panel: a wide table of operations with status, kind, actor, client, project, and search filters, and a master-detail area."
+    caption="Operations: the full table, with filters and a detail pane. Recent is a filter, not a separate view."
+  />
+
+  <Screenshot
+    name="runtime"
+    alt="The Runtime view: server, database, AI providers, health, and MCP clients grouped by actor and session."
+    caption="Runtime: the topology, the database and AI state, and every connected MCP client."
+  />
+
+  <h2>How it works</h2>
+  <p>
+    The bus is a bounded ring in the server process. The HTTP surface is small
+    and explicit:
+  </p>
+  <CodeBlock
+    title="Activity API"
+    code={`GET  /api/v1/activity            # snapshot
+GET  /api/v1/activity/stream     # SSE: snapshot + activity + resync, 15 s heartbeat
+POST /api/v1/activity/{id}/cancel # durable tasks only
+
+# MCP resource: ibis://activity`}
+  />
+  <p>
+    <strong>No memory content, log lines, or absolute paths enter the bus.</strong>
+    Memory titles are bounded labels; tool errors and progress pass through a
+    path redactor. A successful tool result that carries an id attaches the
+    memory id to the event, so the UI can open the row.
+  </p>
+
+  <h2>Review and intervene</h2>
+  <p>
+    The Activity view exposes the review queue and the interventions that matter:
+    accept or archive a pending memory, correct a row, open a log source, cancel
+    a durable task. The Operations panel keeps the history; the sidebar stays
+    focused on what needs a human.
+  </p>
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>Not an APM.</strong> Activity is about Ibis work, not a general
+        trace of your application.
+      </li>
+      <li>
+        <strong>Content-free by design.</strong> If you need the payload, open
+        the memory or the log source; the bus will not carry it.
+      </li>
+      <li>
+        <strong>Spawn mode polls.</strong> The stdio child has no HTTP listener,
+        so the extension falls back to polling; the daemon and attach paths use
+        SSE.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The UI model is in
+    <a href={withBase("/docs/ide-integrations/")}>IDE integrations</a>; the
+    health surface is in <a href={withBase("/docs/settings/")}>AI and settings</a>.
+    Next: <a href={withBase("/features/cli/")}>the command line</a>.
+  </p>
+</ProductPage>

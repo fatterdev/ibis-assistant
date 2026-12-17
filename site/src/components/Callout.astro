@@ -1,0 +1,11 @@
+---
+const { type = "note", title, id } = Astro.props;
+const label = title ?? (type === "warning" ? "When not to use it" : type === "honest" ? "Honest limits" : "Note");
+---
+
+<aside id={id} class:list={["ibis-callout", `ibis-callout-${type}`]}>
+  <p class="ibis-callout-label">{label}</p>
+  <div class="ibis-callout-body">
+    <slot />
+  </div>
+</aside>

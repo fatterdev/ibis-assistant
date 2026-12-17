@@ -1,0 +1,31 @@
+---
+import { Image } from "astro:assets";
+
+const shots = import.meta.glob("../assets/shots/*.{png,webp,avif}", {
+  eager: true,
+  import: "default",
+});
+
+const { name, alt, caption, width = 1440, height = 900 } = Astro.props;
+const key = Object.keys(shots).find((candidate) => candidate.endsWith(`/${name}.png`))
+  ?? Object.keys(shots).find((candidate) => candidate.startsWith(`../assets/shots/${name}.`));
+const src = key ? shots[key] : null;
+---
+
+<figure class="ibis-shot">
+  {src ? (
+    <Image
+      src={src}
+      alt={alt}
+      widths={[480, 960, 1440]}
+      sizes="(max-width: 50rem) 100vw, 44rem"
+      loading="lazy"
+      quality={82}
+    />
+  ) : (
+    <div class="ibis-shot-missing" role="img" aria-label={alt}>
+      Screenshot missing: {name}
+    </div>
+  )}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

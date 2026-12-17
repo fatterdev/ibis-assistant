@@ -2,11 +2,11 @@
 
 **Date:** 2026-10-09  
 **Status:** Implemented (PR #28); auto-capture WQ-12 T1.5 (2026-11-21)  
-**Design:** superpowers/specs/2026-10-09-memory-absorption-design.md
+**Design:** private design note (not published)
 
 Operator guide for the sharing-first project memory layer: kinds, visibility, capture, consolidation, Settings viewer, CLI, and optional markdown projection.
 
-**Temporal north star:** typed memory is the team/session “what is true **now** (HEAD)” layer — wall-clock `valid_*`, `status`, supersession, visibility. That is **not** “true at arbitrary git commit R”. Per-commit change meaning (Δ) lives in `commit_chunk` — [commit_meaning_temporal.md](commit_meaning_temporal.md). Proposed git-indexed Σ (`as_of` / `knowledge_diff`) — superpowers/specs/2026-10-24-git-indexed-world-state.md. Prefer `load_session_context` / `memory_search` for durable HEAD truth; use `ask_project` commit hits and `why_changed` for why/when code changed.
+**Temporal north star:** typed memory is the team/session “what is true **now** (HEAD)” layer — wall-clock `valid_*`, `status`, supersession, visibility. That is **not** “true at arbitrary git commit R”. Per-commit change meaning (Δ) lives in `commit_chunk` — [commit_meaning_temporal.md](commit_meaning_temporal.md). Proposed git-indexed Σ (`as_of` / `knowledge_diff`) — a private design note. Prefer `load_session_context` / `memory_search` for durable HEAD truth; use `ask_project` commit hits and `why_changed` for why/when code changed.
 
 ## What it is
 
@@ -262,8 +262,7 @@ live on a scratch 4.0.0 store through the T1.2 activity path
 (`record_hit_activity` -> buffer -> flush): the buffer stays empty, the flush
 writes 0 accesses and `memory_access` gains no row. The same path with
 `enabled=true` writes one row (positive control), so the switch is the writer
-gate, not a broken test. Evidence:
-2026-11-30-wq14-t31-evidence.md.
+gate, not a broken test. Evidence: the WQ-14 T3.1 soak evidence (private).
 
 ## Payload budgets (WQ-9 T4.2)
 
@@ -421,7 +420,7 @@ Prefer one personal HTTP daemon + `IBIS_MCP_URL` when Cursor and VS Code both ne
 ## Related
 
 - Hybrid retrieval / AI: [ai_and_settings.md](ai_and_settings.md)
-- Auto-capture / continual learning (WQ-12): `memory.capture.*` contract (T0.1), the deterministic capture surface (T0.2: `capture_session_delta`, `ibis memory capture --transcript`), native harness readers + one-line hooks (T0.3), multi-candidate extraction (T1.2), the review/promotion gate (T1.3: `memory_review`, `memory_promote`, `review=…` filters), bounded session-start recall (T1.4: `ibis memory session --format text|cursor`), the automations (T1.5) and the eval gate (T2.1, default `hybrid`). Plan: 2026-11-20-wq12-memory-autocapture-spec.md
+- Auto-capture / continual learning (WQ-12): `memory.capture.*` contract (T0.1), the deterministic capture surface (T0.2: `capture_session_delta`, `ibis memory capture --transcript`), native harness readers + one-line hooks (T0.3), multi-candidate extraction (T1.2), the review/promotion gate (T1.3: `memory_review`, `memory_promote`, `review=…` filters), bounded session-start recall (T1.4: `ibis memory session --format text|cursor`), the automations (T1.5) and the eval gate (T2.1, default `hybrid`). Plan: private WQ-12 spec
 - IDE capture, recall and automation surfaces: [ide-integrations.md](ide-integrations.md)
-- Historical context: 2026-10-09-memory-absorption-design.md
+- Historical context: private design note.
 - Changelog: [../CHANGELOG.md](../CHANGELOG.md)

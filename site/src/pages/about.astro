@@ -1,0 +1,67 @@
+---
+import ProductPage from "../components/ProductPage.astro";
+import { site, withBase } from "../data/site.mjs";
+
+const title = "About Ibis Assistant";
+const description =
+  "Why the project is called Ibis, what it is built from, who maintains it, and the license. Apache-2.0, open source, local-first.";
+---
+
+<ProductPage title={title} description={description} slug="about" step="about" next={null}>
+  <p class="ibis-kicker">Project</p>
+  <p class="ibis-lede">
+    Ibis Assistant is an open-source MCP server for project memory. It is built
+    in Rust, stores its graph in SurrealDB, and runs on your machine or your
+    team's server.
+  </p>
+
+  <h2>Why "Ibis"</h2>
+  <p>
+    <em>Ibis</em> comes from <em>Threskiornis aethiopicus</em>, the sacred ibis
+    of Thoth - scribe of the Egyptian pantheon and patron of knowledge. The
+    scribes of the House of Life worked under the ibis' sign: the place where a
+    civilization collected, copied, and preserved everything it knew. Ibis
+    Assistant wants to be exactly that for your codebase - a living memory that
+    records what happened and why, and makes it searchable.
+  </p>
+
+  <h2>What it is built from</h2>
+  <ul>
+    <li><strong>Rust</strong> for the runtime: 20+ crates, one binary, sidecar process-tree ownership.</li>
+    <li><strong>SurrealDB 4.0</strong> as the graph and the source of truth.</li>
+    <li><strong>ast-grep</strong> for polyglot AST chunks and deterministic log rules.</li>
+    <li><strong>MCP</strong> over Streamable HTTP, with stdio bridges for IDE hosts.</li>
+    <li><strong>TypeScript</strong> for the VS Code extension and the IDE host.</li>
+  </ul>
+
+  <h2>Status</h2>
+  <p>
+    Pre-1.0. The current release is <strong>0.3.0</strong>; the VS Code extension
+    is <strong>1.1.0</strong>. Breaking changes to config and the MCP surface are
+    possible before 1.0, and the <a href={withBase("/changelog/")}>changelog</a>
+    calls them out. The Windows-first test estate is the primary one, with CI on
+    <code>windows-latest</code> and <code>ubuntu-24.04</code>.
+  </p>
+
+  <h2>License</h2>
+  <p>
+    Licensed under the <strong>Apache License, Version 2.0</strong>. See
+    <a href={withBase("/license/")}>License and notices</a> for the full text and
+    the NOTICE. Redistributions must retain the copyright, patent, trademark,
+    and attribution notices. The Ibis Assistant name, logo, and visual identity
+    are excluded from the license grant per Apache-2.0 §6.
+  </p>
+
+  <h2>Contributing</h2>
+  <p>
+    Contributions are welcome at <a href={site.repo}>{site.repo}</a>. Prefer
+    ast-grep rules (including synthesis) over regex-only ingest,
+    <code>memory_add</code>/<code>capture_observation</code> for durable notes,
+    and <code>ticket_*</code> over legacy tool names.
+  </p>
+
+  <p>
+    The long-form documentation starts at <a href={withBase("/docs/")}>Docs</a>.
+    The security model is at <a href={withBase("/security/")}>Security</a>.
+  </p>
+</ProductPage>

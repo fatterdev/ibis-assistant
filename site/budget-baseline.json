@@ -1,0 +1,60 @@
+{
+  "note": "Recorded by site/scripts/test-budget.mjs. Gzip level 9; site pages only (the Pagefind index is excluded). Regenerate only with a deliberate, reviewed size change.",
+  "absoluteCaps": {
+    "html": 122880,
+    "js": 153600
+  },
+  "growth": 1.15,
+  "totals": {
+    "htmlMax": 59135,
+    "jsTotal": 32275
+  },
+  "html": {
+    "404.html": 4311,
+    "about/index.html": 5560,
+    "changelog/index.html": 37189,
+    "connect/index.html": 7369,
+    "docs/claude/index.html": 11630,
+    "docs/code-ingest/index.html": 8131,
+    "docs/commit-meaning/index.html": 10095,
+    "docs/competitive-landscape/index.html": 8088,
+    "docs/decision-engine/index.html": 13562,
+    "docs/ide-host/index.html": 9977,
+    "docs/ide-integrations/index.html": 14962,
+    "docs/identity/index.html": 13977,
+    "docs/index.html": 7458,
+    "docs/log-ingestion/index.html": 11975,
+    "docs/logs/index.html": 9454,
+    "docs/memory/index.html": 21227,
+    "docs/naming/index.html": 7148,
+    "docs/nightly-eval/index.html": 9145,
+    "docs/opencode/index.html": 13058,
+    "docs/runtime-modes/index.html": 11990,
+    "docs/settings/index.html": 59135,
+    "docs/shared-topology/index.html": 13946,
+    "docs/team-server/index.html": 15401,
+    "docs/tickets/index.html": 8553,
+    "features/activity/index.html": 6694,
+    "features/cli/index.html": 6960,
+    "features/forensics/index.html": 6362,
+    "features/index.html": 6331,
+    "features/logs/index.html": 6776,
+    "features/memory/index.html": 7223,
+    "features/tickets/index.html": 6239,
+    "index.html": 7530,
+    "license/index.html": 9362,
+    "quickstart/index.html": 7342,
+    "roadmap/index.html": 5442,
+    "security/index.html": 6490,
+    "team-server/index.html": 7122
+  },
+  "js": {
+    "_astro/ec.0vx5m.js": 1164,
+    "_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js": 369,
+    "_astro/page.DAczVPFL.js": 1085,
+    "_astro/Search.astro_astro_type_script_index_0_lang.eOrq8lSA.js": 1640,
+    "_astro/starlight-toc.D4UDIxQL.js": 937,
+    "_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js": 56,
+    "_astro/ui-core.Cs0w_1tX.js": 27024
+  }
+}

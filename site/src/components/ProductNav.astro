@@ -1,0 +1,33 @@
+---
+import { withBase } from "../data/site.mjs";
+
+const { current = "" } = Astro.props;
+
+const links = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "quickstart", label: "Quickstart", href: "/quickstart/" },
+  { id: "connect", label: "Connect", href: "/connect/" },
+  { id: "features", label: "Features", href: "/features/" },
+  { id: "team-server", label: "Team server", href: "/team-server/" },
+  { id: "docs", label: "Docs", href: "/docs/" },
+];
+---
+
+<nav class="ibis-nav" aria-label="Product">
+  <span class="ibis-nav-label">Product</span>
+  <ul class="ibis-nav-links">
+    {links.map((link) => (
+      <li>
+        <a
+          href={withBase(link.href)}
+          aria-current={current === link.id ? "page" : undefined}
+        >
+          {link.label}
+        </a>
+      </li>
+    ))}
+    <li>
+      <a class="ibis-nav-github" href="https://github.com/fatterdev/ibis-assistant">GitHub</a>
+    </li>
+  </ul>
+</nav>

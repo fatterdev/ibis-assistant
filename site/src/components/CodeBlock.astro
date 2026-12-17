@@ -1,0 +1,9 @@
+---
+import { Code } from "@astrojs/starlight/components";
+
+const { code, lang = "bash", title } = Astro.props;
+---
+
+<div class="ibis-code">
+  <Code code={code.trim()} lang={lang} title={title} />
+</div>

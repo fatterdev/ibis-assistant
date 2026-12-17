@@ -1,0 +1,236 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import FeatureCard from "../components/FeatureCard.astro";
+import ProductNav from "../components/ProductNav.astro";
+import Screenshot from "../components/Screenshot.astro";
+import StepRail from "../components/StepRail.astro";
+import { ogUrlFor } from "../data/og.mjs";
+import { site, siteUrl, withBase } from "../data/site.mjs";
+import {
+  jsonLdHead,
+  socialHead,
+  softwareApplicationLd,
+} from "../data/structured-data.mjs";
+
+const title = "Ibis Assistant - Living project memory for real codebases";
+const description =
+  "One binary that turns git history, AST structure, logs, and tickets into a queryable knowledge graph over MCP - then keeps typed project memory on that same graph. Local-first, open source, self-hosted.";
+
+const imageUrl = new URL(ogUrlFor(""), `${siteUrl}/`).href;
+const head = [
+  ...socialHead({ imageUrl, title, description }),
+  ...jsonLdHead(softwareApplicationLd()),
+];
+
+const features = [
+  {
+    title: "Typed memory",
+    href: "/features/memory/",
+    body: "Decisions, fixes, rules, constraints, gotchas - with supersession, a review queue, and bounded session-start recall. Not a transcript dump.",
+  },
+  {
+    title: "Forensics",
+    href: "/features/forensics/",
+    body: "why_changed, blast radius, and as-of questions answered from the same graph that holds the memory.",
+  },
+  {
+    title: "Log analysis",
+    href: "/features/logs/",
+    body: "Static and ast-grep analysis first; AI only on the residual; repeats promote back into rules. Version-aware by design.",
+  },
+  {
+    title: "Tickets and PRs",
+    href: "/features/tickets/",
+    body: "Redmine, Jira, and Azure DevOps linked to the commits, files, and changes they describe.",
+  },
+  {
+    title: "Activity and operations",
+    href: "/features/activity/",
+    body: "A live, content-free view of what your agents are doing - with review, cancel, and a runtime topology.",
+  },
+  {
+    title: "Command line",
+    href: "/features/cli/",
+    body: "The same graph from the terminal: ingest, ask, analyze, remember, project, doctor.",
+  },
+];
+---
+
+<StarlightPage frontmatter={{ title, description, template: "splash", head }} hasSidebar={false}>
+  <div class="ibis-landing">
+    <ProductNav current="home" />
+
+    <section class="ibis-hero" aria-labelledby="hero-title">
+      <div class="ibis-hero-copy">
+        <p class="ibis-eyebrow">Open source · Apache-2.0 · local-first</p>
+        <h1 id="hero-title">Your codebase already knows why. Ibis makes it remember.</h1>
+        <p class="ibis-lede">
+          Ibis Assistant turns git history, AST structure, logs, and tickets into
+          one queryable knowledge graph - then keeps typed project memory on that
+          same graph. One binary, MCP, on your machine or your team's server.
+        </p>
+        <div class="ibis-actions">
+          <a class="ibis-button ibis-button-primary" href={withBase("/quickstart/")}>
+            Start in 5 minutes
+          </a>
+          <a class="ibis-button" href={withBase("/features/")}>Take the feature tour</a>
+          <a class="ibis-button ibis-button-quiet" href={site.repo}>GitHub</a>
+        </div>
+        <p class="ibis-note">
+          No SaaS, no signup, no telemetry upload. Works with Cursor, VS Code,
+          Claude Desktop, and any MCP client.
+        </p>
+      </div>
+      <figure class="ibis-hero-figure">
+        <Screenshot
+          name="operations"
+          alt="The Ibis Operations panel: a wide table of agent operations with status, kind, actor, client, project and search filters, and a selected log analysis with its progress."
+          caption="Operations: what the agents are doing, with filters, progress, and a master-detail pane."
+        />
+      </figure>
+    </section>
+
+    <section class="ibis-section" aria-labelledby="problem-title">
+      <p class="ibis-kicker">The problem</p>
+      <h2 id="problem-title">Project memory lives in chat, and chat forgets.</h2>
+      <div class="ibis-grid">
+        <div class="ibis-card">
+          <h3>Decisions disappear</h3>
+          <p>
+            The reason behind a choice lives in a thread that the next session
+            never sees. Six weeks later, the code is the only evidence left.
+          </p>
+        </div>
+        <div class="ibis-card">
+          <h3>Why-changed archaeology</h3>
+          <p>
+            <code>git blame</code> tells you who and when, not why. Reconstructing
+            intent from commits, diffs, and code is manual work every time.
+          </p>
+        </div>
+        <div class="ibis-card">
+          <h3>Logs without a version</h3>
+          <p>
+            A stack trace means little without the commit, the rule set, and the
+            code that produced it. Version-aware analysis is the difference
+            between a guess and a cause.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ibis-section" aria-labelledby="how-title">
+      <p class="ibis-kicker">How it works</p>
+      <h2 id="how-title">One graph, from the first commit to the last question.</h2>
+      <ol class="ibis-pipeline">
+        <li class="ibis-pipeline-stage">
+          <span class="ibis-pipeline-kicker">Ingest</span>
+          <strong>Git, AST, logs, tickets</strong>
+          <span>Commit causality, polyglot ast-grep chunks, watched log sources, and issue trackers.</span>
+        </li>
+        <li class="ibis-pipeline-arrow" aria-hidden="true">→</li>
+        <li class="ibis-pipeline-stage is-core">
+          <span class="ibis-pipeline-kicker">Graph</span>
+          <strong>One SurrealDB</strong>
+          <span>Code, change meaning, issues, authors, and memories in one schema-first store.</span>
+        </li>
+        <li class="ibis-pipeline-arrow" aria-hidden="true">→</li>
+        <li class="ibis-pipeline-stage">
+          <span class="ibis-pipeline-kicker">Serve</span>
+          <strong>64-tool MCP</strong>
+          <span>Streamable HTTP at <code>/mcp</code>, plus a browser Settings UI and a CLI.</span>
+        </li>
+        <li class="ibis-pipeline-arrow" aria-hidden="true">→</li>
+        <li class="ibis-pipeline-stage">
+          <span class="ibis-pipeline-kicker">Remember</span>
+          <strong>Typed memory</strong>
+          <span>Decisions, fixes, rules, constraints, gotchas - reviewed, superseded, recalled.</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="ibis-section" aria-labelledby="path-title">
+      <p class="ibis-kicker">The path</p>
+      <h2 id="path-title">Five stops, one next step.</h2>
+      <StepRail />
+    </section>
+
+    <section class="ibis-section" aria-labelledby="features-title">
+      <p class="ibis-kicker">What ships</p>
+      <h2 id="features-title">The graph is the product. Memory is what makes it useful.</h2>
+      <div class="ibis-grid">
+        {features.map((feature) => (
+          <FeatureCard
+            title={feature.title}
+            body={feature.body}
+            href={feature.href}
+          />
+        ))}
+      </div>
+    </section>
+
+    <section class="ibis-strip" aria-labelledby="team-title">
+      <div>
+        <p class="ibis-strip-kicker">Share</p>
+        <h2 id="team-title">Your team server, on your infrastructure.</h2>
+        <p>
+          One shared SurrealDB, actor attribution, leases, backup, and TLS. The
+          compose image ships the pinned SurrealDB and ast-grep sidecars, so the
+          image is the version surface.
+        </p>
+      </div>
+      <a class="ibis-button" href={withBase("/team-server/")}>Run the team server</a>
+    </section>
+
+    <section class="ibis-strip ibis-strip-quiet" aria-labelledby="trust-title">
+      <div>
+        <p class="ibis-strip-kicker">Trust</p>
+        <h2 id="trust-title">Local-first by construction.</h2>
+        <p>
+          Apache-2.0. Secrets stay in your local <code>config.json</code>. Cloud
+          AI is optional; telemetry is local and content-free. No hosted memory
+          service, no tenancy, no signup.
+        </p>
+      </div>
+      <a class="ibis-button" href={withBase("/security/")}>Read the security model</a>
+    </section>
+
+    <section class="ibis-section" aria-labelledby="try-title">
+      <p class="ibis-kicker">Try it</p>
+      <h2 id="try-title">Three commands to a queryable project.</h2>
+      <CodeBlock
+        title="Install and run"
+        code={`# 1. Download the latest ibis binary from Releases and put it on PATH
+#    https://github.com/fatterdev/ibis-assistant/releases
+
+# 2. First launch: probes hardware, writes config, starts the daemon
+ibis
+
+# 3. MCP at http://127.0.0.1:3030/mcp + Settings UI
+ibis run`}
+      />
+      <div class="ibis-actions">
+        <a class="ibis-button ibis-button-primary" href={withBase("/quickstart/")}>
+          Full quickstart
+        </a>
+        <a class="ibis-button" href={withBase("/docs/")}>Read the docs</a>
+      </div>
+    </section>
+
+    <footer class="ibis-footer">
+      <p>
+        <strong>{site.name}</strong> is licensed under {site.license}.
+        Redistributions retain the <a href={site.noticeUrl}>NOTICE</a>.
+      </p>
+      <nav aria-label="Project links">
+        <a href={site.repo}>GitHub</a>
+        <a href={site.issues}>Issues</a>
+        <a href={site.releases}>Releases</a>
+        <a href={withBase("/docs/")}>Docs</a>
+        <a href={withBase("/changelog/")}>Changelog</a>
+        <a href={withBase("/license/")}>License</a>
+      </nav>
+    </footer>
+  </div>
+</StarlightPage>

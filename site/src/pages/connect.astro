@@ -1,0 +1,159 @@
+---
+import Callout from "../components/Callout.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import ComparisonTable from "../components/ComparisonTable.astro";
+import ProductPage from "../components/ProductPage.astro";
+import { withBase } from "../data/site.mjs";
+
+const title = "Connect your client";
+const description =
+  "Connect Cursor, VS Code, Claude Desktop, or any MCP client to Ibis Assistant over Streamable HTTP at /mcp. Understand auto, attach, and spawn, and verify the connection.";
+---
+
+<ProductPage title={title} description={description} slug="connect" step="connect">
+  <p class="ibis-kicker">Step 3 · Connect</p>
+  <p class="ibis-lede">
+    Ibis speaks MCP over Streamable HTTP. One endpoint, one graph, any client.
+    The IDE extensions add a stdio bridge and UI, but the protocol surface is
+    the same everywhere.
+  </p>
+
+  <h2>The endpoint</h2>
+  <CodeBlock
+    title="Streamable HTTP"
+    code={`http://127.0.0.1:3030/mcp`}
+  />
+  <p>
+    <code>/sse</code> is the legacy listener. New clients should use Streamable
+    HTTP at <code>/mcp</code>. The browser Settings UI is served from the same
+    listener at <code>/settings/</code>.
+  </p>
+
+  <h2>Choose a runtime shape</h2>
+  <ComparisonTable caption="Runtime modes are deployment shapes, not client features. The MCP surface is the same.">
+    <thead>
+      <tr><th>Mode</th><th>What runs</th><th>Best for</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>personal</code></td>
+        <td>One always-on daemon on the live working tree, shared by every client on the machine.</td>
+        <td>The default for a developer workstation; two IDEs can attach to the same memory.</td>
+      </tr>
+      <tr>
+        <td><code>plugin</code></td>
+        <td>A stdio child owned by the IDE host, with its own plugin data directory.</td>
+        <td>Isolated per-window sessions and plugin-only setups without a daemon.</td>
+      </tr>
+      <tr>
+        <td><code>server</code></td>
+        <td>A shared runtime and SurrealDB on a host, with actors and leases.</td>
+        <td>A team server on your own infrastructure.</td>
+      </tr>
+    </tbody>
+  </ComparisonTable>
+
+  <h2>VS Code</h2>
+  <p>
+    The extension registers an MCP server-definition provider, so agent mode can
+    start Ibis automatically. The setting <code>ibis.runtime.mode</code> decides
+    how the extension reaches it:
+  </p>
+  <ul>
+    <li><code>auto</code> - attach to the personal daemon when it answers, otherwise offer to start it.</li>
+    <li><code>spawn</code> - launch an isolated <code>ibis -mode stdio -runtime-mode plugin</code> child per window.</li>
+    <li><code>attach</code> - pin a custom endpoint in <code>ibis.runtime.mcpUrl</code>.</li>
+  </ul>
+  <CodeBlock
+    title="VS Code settings (JSON)"
+    code={`{
+  "ibis.runtime.mode": "auto",
+  "ibis.runtime.mcpUrl": "http://127.0.0.1:3030/mcp",
+  "ibis.mcp.registerProvider": true,
+  "ibis.lmBridge.enabled": true
+}`}
+  />
+
+  <h2>Cursor</h2>
+  <p>
+    The Cursor plugin is a thin MCP stdio host of the Rust binary
+    (<code>RUNTIME_MODE=plugin</code>). Its data lives under
+    <code>%LOCALAPPDATA%\\ibis-assistant\\plugin</code>, separate from the
+    personal and server stores. You can also add the HTTP endpoint directly in
+    the Cursor MCP configuration:
+  </p>
+  <CodeBlock
+    title="Cursor MCP configuration"
+    lang="json"
+    code={`{
+  "mcpServers": {
+    "ibis": {
+      "url": "http://127.0.0.1:3030/mcp"
+    }
+  }
+}`}
+  />
+
+  <h2>Claude Desktop</h2>
+  <p>
+    Claude Desktop uses the stdio bridge. Point it at the release's
+    <code>mcp-bridge</code> binary and the same runtime:
+  </p>
+  <CodeBlock
+    title="Claude Desktop MCP configuration"
+    lang="json"
+    code={`{
+  "mcpServers": {
+    "ibis": {
+      "command": "C:\\\\path\\\\to\\\\mcp-bridge.exe",
+      "args": []
+    }
+  }
+}`}
+  />
+  <p>
+    The full walkthrough, including the session contract and memory hygiene
+    rules, is in <a href={withBase("/docs/claude/")}>the Claude guide</a>.
+  </p>
+
+  <h2>Any other MCP client</h2>
+  <p>
+    Point the client at the Streamable HTTP endpoint. The server exposes 64
+    tools, resources such as <code>ibis://health</code> and
+    <code>ibis://activity</code>, and a Settings UI. No client-specific
+    protocol.
+  </p>
+
+  <h2>Verify the connection</h2>
+  <p>
+    Ask the client for <code>system_status</code>. It returns the runtime mode,
+    database state, AI providers, and health in one content-free snapshot. From
+    the terminal:
+  </p>
+  <CodeBlock
+    title="Verification"
+    code={`ibis status
+ibis runtime status --json
+curl http://127.0.0.1:3030/api/v1/activity`}
+  />
+  <p>
+    If the client cannot see the server, check the endpoint, the daemon
+    (<code>ibis start</code>), and the extension output channel. The
+    <a href={withBase("/quickstart/#troubleshooting")}>quickstart troubleshooting</a>
+    list covers the common cases.
+  </p>
+
+  <Callout type="honest">
+    <p>
+      Actor attribution is trusted only from loopback peers. A LAN team server
+      attributes remote clients through the tools' explicit <code>actor</code>
+      argument; the <code>X-Ibis-Actor</code> header is ignored from remote
+      peers. This is deliberate: a proxy must not be able to mint an actor.
+    </p>
+  </Callout>
+
+  <p>
+    Next: <a href={withBase("/features/")}>the feature tour</a>, or go straight
+    to <a href={withBase("/features/memory/")}>typed memory</a>.
+  </p>
+</ProductPage>

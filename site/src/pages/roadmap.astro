@@ -1,0 +1,84 @@
+---
+import ProductPage from "../components/ProductPage.astro";
+import { site, withBase } from "../data/site.mjs";
+
+const title = "Roadmap";
+const description =
+  "The public direction for Ibis Assistant: the graph, typed memory, forensics, logs, tickets, the team server, and the release gates. No promised dates.";
+---
+
+<ProductPage title={title} description={description} slug="roadmap" step="roadmap" next={null}>
+  <p class="ibis-kicker">Project</p>
+  <p class="ibis-lede">
+    Ibis is pre-1.0. This page states the direction, not a schedule. Dates are
+    promises; the repository and the changelog are the record.
+  </p>
+
+  <h2>Now</h2>
+  <ul>
+    <li>
+      <strong>One graph, one store.</strong> Git causality, polyglot AST chunks,
+      logs, tickets, and typed memory on SurrealDB 4.0.
+    </li>
+    <li>
+      <strong>Typed memory with a lifecycle.</strong> Review, promotion,
+      supersession, bounded session-start recall, nightly and weekly
+      automations.
+    </li>
+    <li>
+      <strong>Forensics.</strong> <code>why_changed</code>, blast radius, commit
+      meaning, and as-of queries.
+    </li>
+    <li>
+      <strong>Logs that promote.</strong> Static and ast-grep analysis first,
+      AI on the residual, repeats promoted into rules, a non-blocking sink.
+    </li>
+    <li>
+      <strong>Team server.</strong> The compose image, actor attribution, leases,
+      backup, and TLS.
+    </li>
+    <li>
+      <strong>Observability.</strong> Activity, Operations, Runtime, and the
+      content-free health snapshot.
+    </li>
+  </ul>
+
+  <h2>Next</h2>
+  <ul>
+    <li>
+      <strong>Deeper git-indexed temporal layers.</strong> The commit-meaning
+      layer is shipped; the next layer is git-indexed world state at a ref
+      (<code>as_of</code>, <code>knowledge_diff</code>) with a durable claim
+      store.
+    </li>
+    <li>
+      <strong>More real-world log sources.</strong> The sink and the
+      version-aware pipeline are in place; third-party adoption is the next
+      evidence.
+    </li>
+    <li>
+      <strong>Broader client coverage.</strong> The MCP surface is
+      client-agnostic; the IDE host and LM bridge keep expanding.
+    </li>
+    <li>
+      <strong>Release hardening.</strong> More soak evidence, more platform
+      coverage, fewer pre-1.0 surprises.
+    </li>
+  </ul>
+
+  <h2>Not planned</h2>
+  <ul>
+    <li>A hosted SaaS with tenancy and signup.</li>
+    <li>An agent OS that absorbs or rewrites your agents.</li>
+    <li>A generic chat-memory API.</li>
+    <li>Blockchain attestation. Provenance is git, not a ledger.</li>
+  </ul>
+
+  <h2>How to read the direction</h2>
+  <p>
+    The <a href={withBase("/changelog/")}>changelog</a> is what shipped. The
+    <a href={site.repo}>repository</a> and the <a href={site.issues}>issue
+    tracker</a> are where the work is discussed. The docs describe the current
+    behavior, not an aspiration.
+  </p>
+</ProductPage>

@@ -1,0 +1,140 @@
+---
+import Callout from "../components/Callout.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import ProductPage from "../components/ProductPage.astro";
+import Screenshot from "../components/Screenshot.astro";
+import { site, withBase } from "../data/site.mjs";
+
+const title = "Team server";
+const description =
+  "Run Ibis Assistant as a team server on your own infrastructure: the compose image, actor attribution, leases, backup, TLS, and the version-skew contract. No SaaS, no signup.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="team-server"
+  step="share"
+  next={{
+    step: 5,
+    kicker: "Security",
+    title: "Security and privacy",
+    href: "/security/",
+    body: "Local-first defaults, write-only secrets, optional cloud AI, and content-free telemetry.",
+  }}
+>
+  <p class="ibis-kicker">Step 5 · Share</p>
+  <p class="ibis-lede">
+    A team server is the same runtime with a shared SurrealDB and an actor
+    identity. It runs on your host, under your backup policy, on your network.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    A personal daemon is a single developer's memory. A team server makes the
+    graph shared: every client sees the same code intelligence, the same typed
+    memory, and the same tickets, with attribution on every write. There is no
+    hosted memory service and no tenant boundary to trust.
+  </p>
+
+  <h2>Start it</h2>
+  <CodeBlock
+    title="Docker compose"
+    code={`# From the repository root (the compose file lives in deploy/)
+docker compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml logs -f ibis`}
+  />
+  <p>
+    The image is <code>ghcr.io/fatterdev/ibis-assistant/ibis-team:0.3.0</code>.
+    It ships the pinned SurrealDB <code>v4.0.0</code> and ast-grep
+    <code>0.51.4</code> sidecars with <code>DB_AUTO_UPDATE=false</code>, so the
+    image is the version surface. The data volume holds the SurrealDB store and
+    the sidecar ledger.
+  </p>
+  <p>
+    For a local build while developing the runtime, add the overlay:
+  </p>
+  <CodeBlock
+    title="Build locally"
+    code={`docker compose -f deploy/docker-compose.yml \\
+  -f deploy/docker-compose.build.yml up -d --build`}
+  />
+
+  <h2>Actors and leases</h2>
+  <ul>
+    <li>
+      <strong>Actors.</strong> Attribution uses, in order, the
+      <code>X-Ibis-Actor</code> header, the tool's <code>actor</code> argument,
+      then <code>"unknown"</code>. The header is trusted only from loopback
+      peers; a LAN client attributes through the tool argument.
+    </li>
+    <li>
+      <strong>Leases.</strong> The health duty is the single writer on a team
+      store: only the process holding the <code>health</code> lease runs it.
+      Leases are resolved at boot; a stopped owner's lease is acquired by the
+      next runtime that starts.
+    </li>
+    <li>
+      <strong>Schema owner.</strong> One client records the schema version; an
+      older client is refused. Upgrade the database first, then one schema-owner
+      client, then the rest.
+    </li>
+  </ul>
+
+  <Screenshot
+    name="runtime"
+    alt="The Runtime view: server role, version, uptime, duties, leases, database state, AI providers, and MCP clients grouped by actor."
+    caption="The Runtime view is the team server's control room: role, leases, database, AI, and every connected client."
+  />
+
+  <h2>Backup and restore</h2>
+  <CodeBlock
+    title="Backup"
+    code={`# Stop the server first: a cold volume snapshot with the DB running is not a backup.
+docker compose -f deploy/docker-compose.yml down
+
+# Then copy the data volume (or use a logical export over HTTP while it runs).
+# Restore into a fresh database and verify before switching clients.`}
+  />
+  <p>
+    The runbook in <a href={withBase("/docs/shared-topology/")}>Shared topology</a>
+    carries the backup/restore drill, the TLS proxy, and the version-skew
+    contract.
+  </p>
+
+  <h2>TLS and the network boundary</h2>
+  <p>
+    The compose file publishes <code>3030</code> on the host. Put it on a trusted
+    network or behind the Caddy profile:
+  </p>
+  <CodeBlock
+    title="TLS profile"
+    code={`docker compose -f deploy/docker-compose.yml --profile tls up -d
+# Caddy issues the local CA leaf; curl with the CA, not with -k.
+# The SurrealDB distroless image needs the exec-form healthcheck; Caddy needs
+# auto_https disable_redirects for the local CA. Both are in the runbook.`}
+  />
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>No tenancy, no login.</strong> Ibis attributes actors; it does
+        not authenticate users. Publish the port on a trusted network only.
+      </li>
+      <li>
+        <strong>No HA in v1.</strong> The lease prevents split-brain on the
+        health duty; it is not a high-availability cluster.
+      </li>
+      <li>
+        <strong>Embeddings must be reachable.</strong> Inside a container,
+        <code>127.0.0.1</code> is the container. Point
+        <code>EMBEDDING_URL</code> at the host or a LAN Ollama.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The full runbook is <a href={withBase("/docs/team-server/")}>Team server</a>.
+    Next: <a href={withBase("/security/")}>security and privacy</a>.
+  </p>
+</ProductPage>

@@ -1,0 +1,14 @@
+---
+import { withBase } from "../data/site.mjs";
+
+const { stop } = Astro.props;
+---
+
+<aside class="ibis-next" aria-label="Next step">
+  <p class="ibis-next-kicker">Next step · {stop.step} of 5</p>
+  <h2>{stop.title}</h2>
+  <p>{stop.body}</p>
+  <a class="ibis-button ibis-button-primary" href={withBase(stop.href)}>
+    {stop.kicker} <span aria-hidden="true">→</span>
+  </a>
+</aside>

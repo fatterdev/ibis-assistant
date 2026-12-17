@@ -1,0 +1,85 @@
+---
+import FeatureCard from "../../components/FeatureCard.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import StepRail from "../../components/StepRail.astro";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Feature tour";
+const description =
+  "The guided tour of Ibis Assistant: typed memory, forensics, log analysis, tickets, activity, and the command line - each with a real screenshot and a next step.";
+
+const features = [
+  {
+    title: "Typed memory",
+    href: "/features/memory/",
+    tag: "Remember",
+    body: "Decisions, fixes, rules, constraints, gotchas. Review, promotion, supersession, bounded session-start recall, and an optional one-way markdown projection.",
+  },
+  {
+    title: "Forensics",
+    href: "/features/forensics/",
+    tag: "Understand",
+    body: "why_changed, blast radius, and as-of questions from the same graph: commit causality, commit meaning, and currentness gates.",
+  },
+  {
+    title: "Log analysis",
+    href: "/features/logs/",
+    tag: "Diagnose",
+    body: "Recursive watch, static and ast-grep analysis first, AI on the residual, file/location/cause reports, and repeats promoted back into rules.",
+  },
+  {
+    title: "Tickets and PRs",
+    href: "/features/tickets/",
+    tag: "Connect",
+    body: "Redmine, Jira, and Azure DevOps issues plus repository pull requests, linked to the commits and files they touch.",
+  },
+  {
+    title: "Activity and operations",
+    href: "/features/activity/",
+    tag: "Observe",
+    body: "The live Activity sidebar, the wide Operations panel, and the Runtime view - content-free, with review and cancel actions.",
+  },
+  {
+    title: "Command line",
+    href: "/features/cli/",
+    tag: "Automate",
+    body: "The same graph from a terminal: ingest, ask, analyze, remember, project to AGENTS.md, run evals, and check health.",
+  },
+];
+---
+
+<ProductPage title={title} description={description} slug="features" step="use">
+  <p class="ibis-kicker">Step 4 · Use</p>
+  <p class="ibis-lede">
+    Each feature page follows the same shape: what it solves, how to use it,
+    what you actually see, when <em>not</em> to use it, and the next step. No
+    feature list without a path.
+  </p>
+
+  <StepRail current="use" />
+
+  <div class="ibis-grid" style="margin-top: 2rem;">
+    {features.map((feature) => (
+      <FeatureCard
+        title={feature.title}
+        body={feature.body}
+        href={feature.href}
+        tag={feature.tag}
+      />
+    ))}
+  </div>
+
+  <h2>How to read the tour</h2>
+  <p>
+    The five-stop path is the spine: <a href={withBase("/quickstart/")}>install</a>,
+    <a href={withBase("/connect/")}>connect</a>, use the graph, then
+    <a href={withBase("/team-server/")}>share it</a>. The feature pages expand
+    the "use" stop. Start with memory if you want the product thesis; start with
+    forensics if you want to see the graph earn its keep on a change question.
+  </p>
+  <p>
+    Every page links to the long-form guide in
+    <a href={withBase("/docs/")}>the documentation</a>. The site never copies a
+    guide; the docs are generated from the repository.
+  </p>
+</ProductPage>

@@ -1,0 +1,130 @@
+---
+import Callout from "../components/Callout.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import ProductPage from "../components/ProductPage.astro";
+import { withBase } from "../data/site.mjs";
+
+const title = "Security and privacy";
+const description =
+  "Ibis Assistant is local-first: secrets stay in your local config, cloud AI is optional, telemetry is local and content-free, and the team server runs on your own infrastructure. Read the trust boundary.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="security"
+  step="security"
+  next={{
+    step: 5,
+    kicker: "About",
+    title: "About Ibis Assistant",
+    href: "/about/",
+    body: "The name, the license, and the project behind the graph.",
+  }}
+>
+  <p class="ibis-kicker">Trust</p>
+  <p class="ibis-lede">
+    The product thesis is local-first. That is not a marketing line: the default
+    runtime is a loopback daemon, the store is on your disk, and the cloud is
+    opt-in.
+  </p>
+
+  <h2>What stays local</h2>
+  <ul>
+    <li>
+      <strong>The graph.</strong> SurrealDB runs as an embedded sidecar on your
+      machine, or on your team's host. There is no hosted Ibis service.
+    </li>
+    <li>
+      <strong>Secrets.</strong> Provider keys live in your local
+      <code>config.json</code>; environment variables are overrides only. The
+      Settings UI writes them locally and never displays an existing secret.
+    </li>
+    <li>
+      <strong>Logs and code.</strong> Ingest reads your working tree and your log
+      sources. The raw lines stay in the file or the spool; the graph keeps
+      metadata and analysis outcomes.
+    </li>
+    <li>
+      <strong>Telemetry.</strong> Product health is a content-free snapshot
+      (learning, usage, efficacy, storage, git, AI, runtime). It is persisted
+      locally and served to your clients; it is not uploaded to a vendor.
+    </li>
+  </ul>
+
+  <h2>What can leave the machine</h2>
+  <p>
+    Only what you configure. Hybrid AI uses a local model by default; a cloud
+    provider is a deliberate choice, and the Settings UI states which provider is
+    active. Personal observations use a <code>local_only</code> route hint so
+    their content never falls back to cloud. Embeddings default to a local
+    Ollama endpoint.
+  </p>
+  <CodeBlock
+    title="Inspect the effective configuration"
+    code={`ibis config show          # keys masked
+ibis status
+ibis doctor
+ibis health advice`}
+  />
+
+  <h2>The trust boundary</h2>
+  <ul>
+    <li>
+      <strong>Loopback is trusted; the LAN is not.</strong> The
+      <code>X-Ibis-Actor</code> header is accepted only from loopback peers.
+      Remote clients attribute through the tool's explicit
+      <code>actor</code> argument.
+    </li>
+    <li>
+      <strong>Personal rows need a trusted actor.</strong> A personal memory is
+      visible only to a matching, trusted actor; a remote HTTP client cannot
+      claim it.
+    </li>
+    <li>
+      <strong>The team server has no login.</strong> It attributes actors; it
+      does not authenticate users. Publish the port on a trusted network or
+      behind your own proxy.
+    </li>
+    <li>
+      <strong>The Activity bus is content-free.</strong> No memory content, log
+      lines, or absolute paths enter it; memory titles are bounded labels and
+      errors pass through a path redactor.
+    </li>
+  </ul>
+
+  <h2>Supply chain and releases</h2>
+  <ul>
+    <li>Release binaries ship with build provenance attestations.</li>
+    <li>The team image ships pinned SurrealDB and ast-grep sidecars with auto-update disabled.</li>
+    <li>The public repository is the release source; tags are created on public commits.</li>
+    <li>Apache-2.0; redistributions retain the NOTICE.</li>
+  </ul>
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>No SSO, no tenancy, no RBAC.</strong> If you need per-user
+        authentication and tenant isolation, Ibis is not that product. Put it
+        behind infrastructure that provides those controls.
+      </li>
+      <li>
+        <strong>Prompt injection is an agent risk.</strong> Ibis feeds context to
+        agents; it does not sandbox the agent or its tools. Treat retrieved
+        content with the same caution as any repository input.
+      </li>
+      <li>
+        <strong>Cloud AI is a data flow.</strong> If you configure a cloud
+        provider, the prompts and context you send are governed by that
+        provider's terms, not by Ibis.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The operational details are in
+    <a href={withBase("/docs/team-server/")}>Team server</a> and
+    <a href={withBase("/docs/shared-topology/")}>Shared topology</a>. Next:
+    <a href={withBase("/about/")}>about the project</a>.
+  </p>
+</ProductPage>

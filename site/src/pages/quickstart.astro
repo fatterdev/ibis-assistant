@@ -1,0 +1,132 @@
+---
+import Callout from "../components/Callout.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import ProductPage from "../components/ProductPage.astro";
+import Screenshot from "../components/Screenshot.astro";
+import { site, withBase } from "../data/site.mjs";
+
+const title = "Quickstart - install Ibis Assistant";
+const description =
+  "Install the Ibis Assistant runtime and IDE extension: download the binary, run the first-launch wizard, start the daemon, and verify the MCP endpoint.";
+---
+
+<ProductPage title={title} description={description} slug="quickstart" step="install">
+  <p class="ibis-kicker">Step 2 · Install</p>
+  <p class="ibis-lede">
+    No Rust toolchain is required for normal use. One binary, one wizard, one
+    MCP endpoint. The VS Code extension is optional; the runtime works with any
+    MCP client.
+  </p>
+
+  <h2>1. Get the runtime</h2>
+  <p>
+    Download the latest release for Windows or Linux from
+    <a href={site.releases}>GitHub Releases</a> and put <code>ibis</code> on your
+    <code>PATH</code>. The release archive also contains <code>mcp-bridge</code>,
+    <code>rules/</code>, and <code>sgconfig.yml</code> - keep them together.
+  </p>
+  <p>
+    The binary is self-contained: the embedded SurrealDB and ast-grep sidecars
+    are provisioned on first run, pinned to the versions in the release.
+  </p>
+
+  <h2>2. Run the wizard</h2>
+  <CodeBlock
+    title="First launch"
+    code={`ibis            # interactive wizard: probes GPU/CPU, writes config, picks a local model
+ibis config fast # re-run the short path at any time
+ibis config full # detailed setup: providers, embeddings, projects, logs`}
+  />
+  <p>
+    The wizard writes a local <code>config.json</code>. Keys live there, not in
+    a cloud account. Environment variables are overrides only.
+  </p>
+  <Screenshot
+    name="settings-onboarding"
+    alt="The first-run onboarding in the Ibis Assistant Settings UI: detection of Ollama, local endpoints, Claude, OpenCode, embeddings, and the preset step."
+    caption="First run: the guided onboarding detects local models and agent CLIs, then writes through the same validated settings engine as the browser UI."
+  />
+
+  <h2>3. Start the daemon</h2>
+  <CodeBlock
+    title="Personal daemon"
+    code={`ibis run    # foreground: MCP at http://127.0.0.1:3030/mcp + Settings UI
+ibis start  # detach the same daemon in the background
+ibis stop   # stop it`}
+  />
+  <p>
+    Open <a href="http://127.0.0.1:3030/settings/">http://127.0.0.1:3030/settings/</a>
+    for the browser Settings UI. The daemon publishes
+    <code>%LOCALAPPDATA%\\ibis\\personal\\daemon.json</code> (loopback MCP URL and
+    pid), so IDE hooks find it without an environment variable.
+  </p>
+
+  <h2>4. Install the IDE extension (optional)</h2>
+  <p>
+    Install the <strong>Ibis Assistant</strong> extension from the
+    <a href={site.marketplace}>VS Code Marketplace</a>, or install the
+    <code>.vsix</code> from the same release. The default
+    <code>ibis.runtime.mode</code> is <code>auto</code>: the extension attaches
+    to the personal daemon when it is reachable and offers
+    <strong>Ibis Assistant: Start Daemon</strong> when it is not.
+  </p>
+  <p>
+    Two IDEs on one machine? Run the daemon once and point the second at it with
+    <code>IBIS_MCP_URL</code> or <code>ibis.runtime.mcpUrl</code>. In Cursor, the
+    plugin is a thin stdio host of the same binary.
+  </p>
+
+  <h2>5. Verify</h2>
+  <p>
+    Ask the client for <code>system_status</code>, or run the CLI:
+  </p>
+  <CodeBlock
+    title="Health check"
+    code={`ibis status
+ibis doctor
+ibis runtime status`}
+  />
+  <Screenshot
+    name="settings-overview"
+    alt="The Ibis Assistant Settings UI Overview tab: the first-run banner, the tab bar, and the endpoint, agent-backend, embedding, and diagnostic counters."
+    caption="The same registry in the browser Settings UI. Secrets stay on this machine and are never shown again after saving."
+  />
+
+  <Callout type="warning" title="Troubleshooting" id="troubleshooting">
+    <ul>
+      <li>
+        <strong>Port 3030 is taken.</strong> Start with <code>ibis run --port 3031</code>
+        and point the client at <code>http://127.0.0.1:3031/mcp</code>.
+      </li>
+      <li>
+        <strong>The daemon is offline.</strong> The extension shows it in the
+        status bar; <strong>Ibis Assistant: Start Daemon</strong> launches it
+        detached.
+      </li>
+      <li>
+        <strong>The sidecar will not start.</strong> Run <code>ibis doctor</code>;
+        the pinned SurrealDB version is accepted, a different local version is
+        logged and only allowed with <code>db_auto_update=false</code>.
+      </li>
+      <li>
+        <strong>Build from source instead?</strong> Contributors can run
+        <code>cargo xtask dist</code> and <code>cargo test</code>. The test
+        estate provisions its own sidecars.
+      </li>
+    </ul>
+  </Callout>
+
+  <Callout type="honest">
+    <p>
+      Ibis is pre-1.0. Breaking changes to config and the MCP surface are
+      possible; the changelog calls them out. The Windows-first test estate is
+      the primary one, with CI on <code>windows-latest</code> and
+      <code>ubuntu-24.04</code>.
+    </p>
+  </Callout>
+
+  <p>
+    Next, point a client at the endpoint and verify the connection in
+    <a href={withBase("/connect/")}>Connect</a>.
+  </p>
+</ProductPage>

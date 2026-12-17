@@ -1,0 +1,135 @@
+---
+import Callout from "../../components/Callout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import ProductPage from "../../components/ProductPage.astro";
+import Screenshot from "../../components/Screenshot.astro";
+import { nextFeature } from "../../data/journey.mjs";
+import { withBase } from "../../data/site.mjs";
+
+const title = "Typed memory";
+const description =
+  "Ibis Assistant keeps typed project memory on the code graph: decisions, fixes, rules, constraints, gotchas, review and promotion, supersession, bounded session-start recall, and an optional one-way markdown projection.";
+---
+
+<ProductPage
+  title={title}
+  description={description}
+  slug="features/memory"
+  step="features"
+  next={nextFeature("features-memory")}
+>
+  <p class="ibis-kicker">Feature · Remember</p>
+  <p class="ibis-lede">
+    The useful part of a session is not the transcript. It is the decision, the
+    fix, the constraint, the gotcha. Ibis stores those as typed rows on the same
+    graph as the code, with provenance and a lifecycle.
+  </p>
+
+  <h2>What it solves</h2>
+  <p>
+    Chat memory is a fact cache for one vendor's sessions. Ibis memory is
+    project memory: it knows the kind of a fact, who owns it, when it was
+    superseded, and which files or commits it came from. Default recall returns
+    only current, team-visible rows whose <code>valid_until</code> is open, so a
+    stale decision does not quietly outlive its replacement.
+  </p>
+
+  <h2>How it works</h2>
+  <ul>
+    <li>
+      <strong>Kinds.</strong> <code>decision</code>, <code>fix</code>,
+      <code>rule</code>, <code>constraint</code>, <code>gotcha</code>,
+      <code>design</code>, <code>fact</code>, plus observations, working state,
+      and reasoning outcomes.
+    </li>
+    <li>
+      <strong>Sharing-first.</strong> <code>visibility=team</code> is the default.
+      Personal rows are opt-in and visible only to a trusted matching actor;
+      <code>memory_share</code> flips a row to team.
+    </li>
+    <li>
+      <strong>Review and promotion.</strong> Captured rows can land with
+      <code>details.review="pending"</code> and stay out of default recall.
+      <code>memory_review</code> accepts or archives them;
+      <code>memory_promote</code> is the strict, evidence-gated path to a
+      durable memory.
+    </li>
+    <li>
+      <strong>Supersession and history.</strong> A newer row can supersede an
+      older one; history stays queryable, and <code>memory_history</code> shows
+      the chain.
+    </li>
+    <li>
+      <strong>Session-start recall.</strong> A bounded block of top rules,
+      constraints, decisions, fixes, and gotchas is injected at session start in
+      Cursor/Copilot. Team-only, fail-open, character-budgeted.
+    </li>
+    <li>
+      <strong>Automations.</strong> Nightly ingest/distill and weekly
+      consolidation with safe auto-apply for same-kind merges and noise archive;
+      supersede and delete require human confirmation.
+    </li>
+  </ul>
+
+  <Screenshot
+    name="activity-sidebar"
+    alt="The Activity sidebar: needs-attention memories waiting for review, in-progress work, new discoveries, and the runtime status line."
+    caption="The Activity sidebar surfaces the pending review queue; accepting or archiving a row is one action, not a config edit."
+  />
+
+  <h2>How to use it</h2>
+  <CodeBlock
+    title="Memory from the CLI"
+    code={`ibis memory add --project MyApp --kind decision --title "MCP transport" --text "Prefer Streamable HTTP at /mcp"
+ibis memory search "auth timeout" --project MyApp --kind fix
+ibis memory session --project MyApp --format text --limit 5 --max-chars 2400 --visibility team
+ibis memory review list --project MyApp
+ibis memory review accept <id> --note "checked against the ADR" --evidence docs/adr/0001.md
+ibis memory promote <id> --confidence 0.8 --reason "owner stated the decision"
+ibis memory project --target agents-md --project MyApp`}
+  />
+  <p>
+    In the IDE, <strong>Ibis Assistant: Remember</strong> captures a typed row,
+    and <strong>Remember Selection</strong> / <strong>Remember File</strong>
+    bind it to a <code>file:line</code> range that goes stale when the source
+    changes. The Memory tree has a first-class pending-review root, a pending
+    badge, and Accept/Archive actions.
+  </p>
+
+  <h2>What you see</h2>
+  <p>
+    The VS Code Memory tree groups by kind, folds workstreams, hides empty kinds,
+    and shows a welcome state when the runtime has no rows yet. The Activity
+    sidebar surfaces new discoveries and the review queue; the Operations panel
+    filters by kind, actor, client, and project.
+  </p>
+
+  <Callout type="warning">
+    <ul>
+      <li>
+        <strong>Not a chat-transcript store.</strong> Ibis memory is typed,
+        project-scoped, and lives on the code graph. It is not a place to dump a
+        conversation.
+      </li>
+      <li>
+        <strong>The markdown projection is one-way.</strong>
+        <code>ibis memory project</code> owns only the
+        <code>&lt;!-- ibis:begin memory --&gt;</code> ...
+        <code>&lt;!-- ibis:end memory --&gt;</code> region of
+        <code>AGENTS.md</code>/<code>CLAUDE.md</code>; nothing is imported back.
+        SurrealDB stays the source of truth.
+      </li>
+      <li>
+        <strong>Personal rows are not team knowledge.</strong> Use
+        <code>--visibility team</code> for shared hooks; personal rows must never
+        enter a team or cloud context.
+      </li>
+    </ul>
+  </Callout>
+
+  <p>
+    The operator guide is <a href={withBase("/docs/memory/")}>Typed memory</a>.
+    Next: <a href={withBase("/features/forensics/")}>forensics</a> - ask the graph
+    why the code changed.
+  </p>
+</ProductPage>
