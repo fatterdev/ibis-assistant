@@ -667,9 +667,19 @@ check(
 // ---------- distribution manifests ----------
 const serverJson = parseJson(join(root, "server.json"));
 check(
-  "server.json: io.github.fatterdev/ibis with streamable-http remote",
-  !serverJson.__error && serverJson.name === "io.github.fatterdev/ibis" &&
-    serverJson.remotes && serverJson.remotes[0] && serverJson.remotes[0].type === "streamable-http",
+  "server.json: io.github.fatterdev/ibis on the current registry schema",
+  !serverJson.__error &&
+    serverJson.name === "io.github.fatterdev/ibis" &&
+    typeof serverJson.version === "string" &&
+    serverJson.version.length > 0 &&
+    typeof serverJson.description === "string" &&
+    serverJson.description.length <= 100 &&
+    typeof serverJson.$schema === "string" &&
+    serverJson.$schema.includes("2025-12-11") &&
+    serverJson.repository &&
+    serverJson.repository.url === "https://github.com/fatterdev/ibis-assistant" &&
+    typeof serverJson.websiteUrl === "string" &&
+    serverJson.websiteUrl.startsWith("https://"),
   serverJson.__error || `v${serverJson.version}`,
 );
 
