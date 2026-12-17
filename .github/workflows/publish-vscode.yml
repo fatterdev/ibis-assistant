@@ -3,16 +3,22 @@ name: publish-vscode
 # F1.6 — full-distribution pipeline for the Ibis Assistant VSIX.
 # Manual gate: the owner dispatches it after REVIEW R3 (actions ② ③ are
 # prerequisites: Trusted Publishing on publisher `fatterdev`, Open VSX account).
-# VS Marketplace + MCP registry use GitHub OIDC (`id-token: write`); Open VSX
-# still requires a PAT in the `OPEN_VSX_TOKEN` secret.
+# VS Marketplace uses OIDC trusted publishing by default; `use_pat=true` falls
+# back to an Azure DevOps Marketplace PAT in the `VSCE_PAT` secret. The MCP
+# registry uses GitHub OIDC (`id-token: write`); Open VSX still requires a PAT
+# in the `OPEN_VSX_TOKEN` secret.
 
 on:
   workflow_dispatch:
     inputs:
       marketplace:
-        description: Publish the VSIX to the VS Marketplace (OIDC trusted publishing)
+        description: Publish the VSIX to the VS Marketplace
         type: boolean
         default: true
+      use_pat:
+        description: Use the VSCE_PAT secret (Azure DevOps Marketplace PAT) instead of OIDC
+        type: boolean
+        default: false
       openvsx:
         description: Publish the VSIX to Open VSX (needs OPEN_VSX_TOKEN secret)
         type: boolean
@@ -51,8 +57,25 @@ jobs:
         working-directory: vscode-extension
 
       - name: Publish to VS Marketplace (OIDC trusted publishing)
-        if: ${{ inputs.marketplace }}
+        if: ${{ inputs.marketplace && !inputs.use_pat }}
         run: npx --yes @vscode/vsce@4.1.0 publish --oidc --no-dependencies
+        working-directory: vscode-extension
+
+      - name: Check the Marketplace PAT
+        if: ${{ inputs.marketplace && inputs.use_pat }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "${VSCE_PAT:-}" ]; then
+            echo "::error::VSCE_PAT is not set; add the Azure DevOps Marketplace PAT as a repository secret."
+            exit 1
+          fi
+
+      - name: Publish to VS Marketplace (PAT)
+        if: ${{ inputs.marketplace && inputs.use_pat }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx --yes @vscode/vsce@4.1.0 publish --no-dependencies
         working-directory: vscode-extension
 
       - name: Publish to Open VSX
