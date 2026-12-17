@@ -66,6 +66,16 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: artifacts
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Package the VS Code extension
+        working-directory: vscode-extension
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run package
       - name: Collect artifacts
         shell: bash
         run: |
@@ -81,7 +91,10 @@ jobs:
               cp "$d/mcp-bridge" "release/mcp-bridge-${target}"
             fi
           done
+          cp vscode-extension/*.vsix release/
           zip -r release/ibis-assistant-cursor-plugin.zip cursor-plugin/
+          zip -r release/ibis-assistant-agent-plugin.zip plugin/
+          zip -r release/ibis-assistant-claude-plugin.zip claude-plugin/
           (cd release && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt ./)
       - name: Attest release artifacts (provenance)
         if: ${{ github.event.repository.private == false }}
