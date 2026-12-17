@@ -59,7 +59,7 @@ jobs:
 
       - name: Publish to VS Marketplace (OIDC trusted publishing)
         if: ${{ inputs.marketplace && !inputs.use_pat }}
-        run: npx --yes @vscode/vsce@4.1.0 publish --oidc --no-dependencies
+        run: npx --yes @vscode/vsce@4.1.0 publish --oidc --no-dependencies --skip-duplicate
         working-directory: vscode-extension
 
       - name: Check the Marketplace PAT
@@ -76,14 +76,14 @@ jobs:
         if: ${{ inputs.marketplace && inputs.use_pat }}
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx --yes @vscode/vsce@4.1.0 publish --no-dependencies
+        run: npx --yes @vscode/vsce@4.1.0 publish --no-dependencies --skip-duplicate
         working-directory: vscode-extension
 
       - name: Publish to Open VSX
         if: ${{ inputs.openvsx }}
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx --yes ovsx@1.5.0 publish --no-dependencies
+        run: npx --yes ovsx@1.5.0 publish --no-dependencies --skip-duplicate
         working-directory: vscode-extension
 
       # Registry publisher CLI (modelcontextprotocol/registry). Pinned to a
