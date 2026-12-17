@@ -10,7 +10,7 @@ lease and a killed owner is taken over after `lease_secs`. The embedded
 default keeps leases off, so a stock install still runs every duty in one
 process.
 
-Reference: [WQ-10 runtime topology spec](planning/2026-11-17-wq10-runtime-topology-spec.md)
+Reference: WQ-10 runtime topology spec
 §3.6/§3.7 and task `T1.4`. The embedded-sidecar runbook stays in
 [team_server.md](team_server.md); this document does not replace it.
 
@@ -250,7 +250,7 @@ consistent while the server is writing.
 file-backed store (Docker was unavailable on the execution host), exported the
 store, imported it into a second database and compared row counts. The exact
 commands and results are in
-[2026-11-17-wq10-t14-evidence.md](planning/2026-11-17-wq10-t14-evidence.md).
+2026-11-17-wq10-t14-evidence.md.
 
 ## 6. Upgrade and version skew
 
@@ -296,9 +296,9 @@ is no longer needed.
 | Trust boundary | Credentials are the DB root/user + password; the Ibis HTTP surface has no authentication. Publish `:3030` only on a trusted network; keep the DB port loopback or behind the TLS profile. No ACL/row permissions (WQ-10 §2.3). | §1, §4; `deploy/docker-compose.surrealdb.yml` binds `127.0.0.1` by default |
 | Credentials | `SURREAL_PASS` is required (no default); it rides the environment, never the command line; the Settings API masks it. | compose `.env`, `docs/ai_and_settings.md` |
 | TLS | Optional Caddy `tls` profile; local CA, `wss://<host>:8443/rpc`; clients trust the CA. The drill above proves termination + CA chain + WSS upgrade. | §4, `deploy/Caddyfile.surrealdb` |
-| Backup | Online logical export over HTTP (`/surreal export`), restore into a fresh database and verify; cold volume snapshot only with the DB stopped. | §5; [T1.4 evidence](planning/2026-11-17-wq10-t14-evidence.md) |
-| Version skew | DB `v4.0.0`, client crate `surrealdb 4.0.0`; schema owner records `migration:min_client_version`; an older client is refused. Upgrade DB first, then one schema-owner client, then the rest. | §6; [T1.2 evidence](planning/2026-11-17-wq10-t12-evidence.md) |
-| Drill | `docker compose --profile tls up -d`, healthcheck healthy, `curl` 200 with and without `-k`, WSS open with the CA. | [T3.2 evidence](planning/2026-11-29-wq10-t32-evidence.md) |
+| Backup | Online logical export over HTTP (`/surreal export`), restore into a fresh database and verify; cold volume snapshot only with the DB stopped. | §5; T1.4 evidence |
+| Version skew | DB `v4.0.0`, client crate `surrealdb 4.0.0`; schema owner records `migration:min_client_version`; an older client is refused. Upgrade DB first, then one schema-owner client, then the rest. | §6; T1.2 evidence |
+| Drill | `docker compose --profile tls up -d`, healthcheck healthy, `curl` 200 with and without `-k`, WSS open with the CA. | T3.2 evidence |
 
 The trust boundary is deliberately **not** an ACL: the database root
 credentials and a trusted network are the boundary. A real ACL is a future

@@ -6,7 +6,7 @@ stays the source of truth, `visibility` stays sharing-first (no row-level
 ACL, no auth tokens — the trust boundary is **network reachability**), and
 the `.ibis/memory` projection stays regenerable output.
 
-Reference: [F4 design](../superpowers/2026-11-01-memory-view-team-server-design.md)
+Reference: F4 design
 (§B.1 serve profile, §B.2 compose, §B.3 this runbook, §B.4 actor identity,
 §B.5 consolidation ownership, §B.6 sidecar reconciliation).
 
@@ -64,7 +64,7 @@ What the image does:
   at boot. The pin in `deploy/Dockerfile` is `v4.0.0` (WQ-7 moved crate +
   sidecar + image to 4.0.0 on a greenfield datastore); **gate R7 certifies the
   `v4.0.0` image** (master work queue §3.8 /
-  [WQ-7 spec](planning/2026-11-05-surrealdb-4-upgrade.md));
+  WQ-7 spec);
 - copies `sgconfig.yml` + `rules/` beside the executable (ast-grep chunkers
   resolve them there, same layout as the release distribution);
 - runs as non-root (`uid 10001`), with `/data` as the volume mount point and
@@ -255,7 +255,7 @@ session-start and the HTTP routes; they never collect.
 - **Release gate.** The 24 h soak is still pending (T3.1 is `partial`); the
   harness is `scripts/wq14-t31-soak.ps1`.
 
-Evidence: [2026-11-30-wq14-t31-evidence.md](planning/2026-11-30-wq14-t31-evidence.md).
+Evidence: 2026-11-30-wq14-t31-evidence.md.
 
 ## 7. Data lifecycle
 

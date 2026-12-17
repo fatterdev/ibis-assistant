@@ -1,15 +1,15 @@
 # Commit-meaning temporal layer
 
 **Date:** 2026-10-09 (docs refreshed 2026-10-25)  
-**Status:** **Merged to `master`** — #31 (`fecf21b`, 2026-10-25). The merged branch also carried **Layer 3 implementation** (phases 3a–3e, `as_of`/`knowledge_diff`/HOLDAt — [implementation state handoff](superpowers/handoffs/2026-10-24-layer3-implementation-state.md)) **and the git-tree claim store (addendum phases 4a–4d: codec, dual-write, bootstrap + policy knob, unified tree ∪ HOLDAt)**; **phase 5 (git notes + clone-only degraded reads)** via #32.  
-**Plan:** [superpowers/plans/2026-10-09-commit-meaning-temporal-layer.md](superpowers/plans/2026-10-09-commit-meaning-temporal-layer.md)  
+**Status:** **Merged to `master`** — #31 (`fecf21b`, 2026-10-25). The merged branch also carried **Layer 3 implementation** (phases 3a–3e, `as_of`/`knowledge_diff`/HOLDAt — implementation state handoff) **and the git-tree claim store (addendum phases 4a–4d: codec, dual-write, bootstrap + policy knob, unified tree ∪ HOLDAt)**; **phase 5 (git notes + clone-only degraded reads)** via #32.  
+**Plan:** superpowers/plans/2026-10-09-commit-meaning-temporal-layer.md  
 **Independent review (historical):** [temporal_freshness_plan_antigravity_review.md](temporal_freshness_plan_antigravity_review.md) — traps absorbed; claims about unwired staleness describe pre-#31 state.  
-**Next layer (implemented):** git-indexed **world state at ref** (`as_of` / `knowledge_diff`) — [superpowers/specs/2026-10-24-git-indexed-world-state.md](superpowers/specs/2026-10-24-git-indexed-world-state.md) (phases 3a–3e + claim store 4a–4d shipped via #31; phase 5 — git notes + degraded reads — via #32; optional residue in the handoff [parking list](superpowers/handoffs/2026-10-24-layer3-implementation-state.md)). This doc (#31) is Layer 1–2 (Δ log + HEAD hygiene), **not** multi-truth Σ at every commit.  
-**SoT decision (2026-10-24):** annotative Layer 3 as foundation **+ git-tree durable claim store adopted** — [ADR](superpowers/specs/2026-10-24-adr-claim-sot-annotative-layer3.md) + [addendum](superpowers/specs/2026-10-24-git-claim-store-addendum.md); bootstrap forward, no history rewrite; personal-claims knob (`stub` default personal, `db_only` team). [Parking handoff](superpowers/handoffs/2026-10-24-git-knowledge-sot-decision-parking.md) kept as decision trail.
+**Next layer (implemented):** git-indexed **world state at ref** (`as_of` / `knowledge_diff`) — superpowers/specs/2026-10-24-git-indexed-world-state.md (phases 3a–3e + claim store 4a–4d shipped via #31; phase 5 — git notes + degraded reads — via #32; optional residue in the handoff parking list). This doc (#31) is Layer 1–2 (Δ log + HEAD hygiene), **not** multi-truth Σ at every commit.  
+**SoT decision (2026-10-24):** annotative Layer 3 as foundation **+ git-tree durable claim store adopted** — ADR + addendum; bootstrap forward, no history rewrite; personal-claims knob (`stub` default personal, `db_only` team). Parking handoff kept as decision trail.
 
 ## North star
 
-Ibis fights AI temporal blindness with **stacked layers** (see formal Layer 0–3 map in the [git-indexed world state spec](superpowers/specs/2026-10-24-git-indexed-world-state.md)):
+Ibis fights AI temporal blindness with **stacked layers** (see formal Layer 0–3 map in the git-indexed world state spec):
 
 1. **Δ Commit meaning (May + #31)** — each git commit historicized as `commit_chunk` (message + patch embeddings). Answers *why / when / what changed* (changelog dual).
 2. **HEAD truth hygiene (Oct #28 + #31)** — typed memory with `status`, wall-clock `valid_until`, visibility, supersession, path-based stale vs HEAD file hash. Answers *what is true for the team **now** (at HEAD)*.

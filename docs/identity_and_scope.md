@@ -123,7 +123,7 @@ session:<ulid>   { repo, branch, start_commit, actor, harness, started_at, ended
 - **Resolved (2026-11-26, D2):** the session is the **conversation**, not the
   commit. The row stores `start_commit`; every capture records the current
   commit. A commit never opens a new session. The binding record is
-  [2026-11-26-wq13-decisions.md](planning/2026-11-26-wq13-decisions.md).
+  2026-11-26-wq13-decisions.md.
 
 - Attribution is resolved **once**; every observation, capture and telemetry
   event references the session, and the repo is a join, not a guess.
@@ -254,7 +254,7 @@ engine; F1 is green and the propagation is recorded and reversible.
 ## 10. Decisions (resolved 2026-11-26)
 
 All five open decisions are resolved; the binding record is
-[2026-11-26-wq13-decisions.md](planning/2026-11-26-wq13-decisions.md):
+2026-11-26-wq13-decisions.md:
 
 1. **No-remote repos:** declared `local://<ulid>`, minted once and persisted
    in the repo (D1).
@@ -271,9 +271,9 @@ invalidation, promotion, cross-scope conflict propagation, continuation auto,
 learning) are implemented (2026-11-26/27); the B6.1/B6.2 residuals closed D7
 repo-level hide, the legacy cleanup, the configurable continuation policy and
 the embedded identity memories. The multi-agent handoffs are
-[wave A](planning/2026-11-26-wq13-agent-prompts.md),
-[wave B](planning/2026-11-26-wq13-wave-b-handoff.md) and
-[wave C](planning/2026-11-27-wq13-wave-c-handoff.md).
+wave A,
+wave B and
+wave C.
 
 ---
 

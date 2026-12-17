@@ -2,7 +2,7 @@
 
 **Status:** implemented, opt-in (0.3.0). The legacy synchronous upload stays
 the default.
-**Spec:** [2026-11-17-wq11-log-ingestion-version-aware-spec.md](planning/2026-11-17-wq11-log-ingestion-version-aware-spec.md).
+**Spec:** 2026-11-17-wq11-log-ingestion-version-aware-spec.md.
 **Pipeline:** [log_analysis_pipeline.md](log_analysis_pipeline.md).
 **Settings reference:** [ai_and_settings.md](ai_and_settings.md#log-ingestion-wq-11).
 
@@ -197,6 +197,6 @@ cargo test -p ibis-ingest-logs --lib                # analyzer/version/spool
 IBIS_LIVE_REQUIRED=1 cargo test -p ibis-server --test log_sources_live
 ```
 
-Evidence: [T3.1](planning/2026-11-29-wq11-t31-evidence.md),
-[T3.2](planning/2026-11-29-wq11-t32-evidence.md),
-[T2.4](planning/2026-11-28-wq11-t24-evidence.md).
+Evidence: T3.1,
+T3.2,
+T2.4.

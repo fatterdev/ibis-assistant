@@ -99,7 +99,7 @@ advice` CLI are in
   Copilot runtime ma non seguono il ciclo di vita dell'estensione (LM bridge escluso).
 - **Agents window**: ibis non dichiara ancora `capabilities.agentsWindow.supported`;
   hardening e decisione in P0/P1 del
-  [piano 1.146/1.147](planning/2026-11-24-vscode-1.146-1.147-plan.md).
+  piano 1.146/1.147.
 - **MCP App**: VS Code 1.146/1.147 include correzioni per il caricamento delle app
   nell'Agent Host; il Memory Curator va ri-testato (P0). Il fallback testuale resta il
   contratto.

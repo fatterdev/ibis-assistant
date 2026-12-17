@@ -66,7 +66,7 @@ Source of truth: the declarative tool registry `crates/ibis-server/src/registry.
 
 ### Typed memory (`memory_*`)
 
-Sharing-first model (default `visibility=team`). Prefer these over ad-hoc notes. Operator guide: [memory_layer.md](memory_layer.md). Design: [superpowers/specs/2026-10-09-memory-absorption-design.md](superpowers/specs/2026-10-09-memory-absorption-design.md).
+Sharing-first model (default `visibility=team`). Prefer these over ad-hoc notes. Operator guide: [memory_layer.md](memory_layer.md). Design: superpowers/specs/2026-10-09-memory-absorption-design.md.
 
 * **CRUD / query:** `memory_add`, `memory_search`, `memory_expand`, `memory_update`, `memory_delete`, `memory_history`
 * **Session:** `load_session_context`, `capture_observation`, `store_rule` / `get_rules`, `set_working_state` / `get_working_state`

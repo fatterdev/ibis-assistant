@@ -2,9 +2,9 @@
 
 **Date:** 2026-11-12 (WQ-8 update)
 **Status:** Implemented
-**Design:** [superpowers/specs/2026-09-19-hybrid-reasoning-settings-design.md](superpowers/specs/2026-09-19-hybrid-reasoning-settings-design.md)
-**Plan:** [superpowers/plans/2026-09-19-hybrid-reasoning-settings.md](superpowers/plans/2026-09-19-hybrid-reasoning-settings.md)
-**WQ-8 plan of record:** [planning/2026-11-12-wq8-llm-endpoints-spec.md](planning/2026-11-12-wq8-llm-endpoints-spec.md)
+**Design:** superpowers/specs/2026-09-19-hybrid-reasoning-settings-design.md
+**Plan:** superpowers/plans/2026-09-19-hybrid-reasoning-settings.md
+**WQ-8 plan of record:** planning/2026-11-12-wq8-llm-endpoints-spec.md
 
 Operator guide for embeddings, hybrid reasoning, the endpoint registry, agent
 backends, multi-cloud keys, hardware auto-tier, the CLI wizard and the Settings
@@ -1001,7 +1001,7 @@ summary and advice; in `spawn` mode it falls back to the `system_status` MCP
 tool. The memory tree's pending-review badge is untouched; the advice count is
 integrated in the health item.
 
-Evidence: [2026-11-30-wq14-t22-evidence.md](planning/2026-11-30-wq14-t22-evidence.md).
+Evidence: 2026-11-30-wq14-t22-evidence.md.
 
 ### Metrics export and daily rollup (T2.3)
 
@@ -1079,7 +1079,7 @@ no writes); the tables and the additive `health_state.rollup` remain readable.
 Content-free: closed metric names, numeric statistics, UTC day strings and
 rule-state keys only.
 
-Evidence: [2026-11-30-wq14-t23-evidence.md](planning/2026-11-30-wq14-t23-evidence.md).
+Evidence: 2026-11-30-wq14-t23-evidence.md.
 
 ### Hardening, failover and soak (T3.1, partial)
 
@@ -1130,7 +1130,7 @@ T3.1 hardens the content-free boundary and prepares the release soak. It is
   with a flaky executor (no crash; writes resume). The 24 h run is the
   remaining release gate.
 
-Evidence: [2026-11-30-wq14-t31-evidence.md](planning/2026-11-30-wq14-t31-evidence.md).
+Evidence: 2026-11-30-wq14-t31-evidence.md.
 
 ## Plug-and-play keys
 

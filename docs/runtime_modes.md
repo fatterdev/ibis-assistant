@@ -1,7 +1,7 @@
 # Runtime modes, HTTP MCP, and the Cursor plugin
 
 **Date:** 2026-09-18 (AI/Settings 2026-09-19; typed memory 2026-10-09; sidecar lifecycle 2026-10-30)  
-**Status:** Implemented. Design: [superpowers/specs/2026-09-18-runtime-modes-design.md](superpowers/specs/2026-09-18-runtime-modes-design.md). Hybrid AI: [ai_and_settings.md](ai_and_settings.md). Memory: [memory_layer.md](memory_layer.md), [superpowers/specs/2026-10-09-memory-absorption-design.md](superpowers/specs/2026-10-09-memory-absorption-design.md). Sidecar lifecycle: [planning/sidecar-lifecycle-plan.md](planning/sidecar-lifecycle-plan.md).
+**Status:** Implemented. Design: superpowers/specs/2026-09-18-runtime-modes-design.md. Hybrid AI: [ai_and_settings.md](ai_and_settings.md). Memory: [memory_layer.md](memory_layer.md), superpowers/specs/2026-10-09-memory-absorption-design.md. Sidecar lifecycle: planning/sidecar-lifecycle-plan.md.
 
 Ibis Assistant is **one Rust binary** (`ibis`) with three **runtimes** (`runtime_mode` in `config.json` / `RUNTIME_MODE` / `-runtime-mode`). Listener kind (`mode`: `sse` | `stdio`) is separate.
 
@@ -61,7 +61,7 @@ Secondary packaging: [`vscode-extension/`](../vscode-extension/). Same spawn/att
 
 Ownership principle: **ibis owns only the processes it spawns.** Configurations that attach to already-running services (Streamable HTTP attach, external SurrealDB/Ollama) never spawn sidecars, never create a job/watchdog, and never touch those processes.
 
-Code: `ibis-core::process_tree` (single API: `configure_spawn` + `graceful_stop`); study and cross-OS matrix: [planning/sidecar-lifecycle-plan.md](planning/sidecar-lifecycle-plan.md).
+Code: `ibis-core::process_tree` (single API: `configure_spawn` + `graceful_stop`); study and cross-OS matrix: planning/sidecar-lifecycle-plan.md.
 
 | OS | Parent-death mechanism (crash / hard-kill safe) | Graceful stop |
 |----|--------------------------------------------------|---------------|

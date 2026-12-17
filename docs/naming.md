@@ -18,7 +18,7 @@
 | `server` | Dedicated host; clones under `discovery_root/dynamic` |
 | `plugin` | Cursor-owned stdio child of the same binary |
 
-`mode` (`sse` \| `stdio`) is the MCP **listener**. HTTP clients should use Streamable HTTP at `/mcp`; `/sse` is legacy. See [docs/superpowers/specs/2026-09-18-runtime-modes-design.md](superpowers/specs/2026-09-18-runtime-modes-design.md).
+`mode` (`sse` \| `stdio`) is the MCP **listener**. HTTP clients should use Streamable HTTP at `/mcp`; `/sse` is legacy. See docs/superpowers/specs/2026-09-18-runtime-modes-design.md.
 
 **AI / settings:** hybrid reasoning + Settings UX — [ai_and_settings.md](ai_and_settings.md).
 

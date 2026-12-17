@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-09  
 **Status:** Product positioning (README input)  
-**Related:** [code_ingest_polyglot_and_rules.md](code_ingest_polyglot_and_rules.md), [log_analysis_pipeline.md](log_analysis_pipeline.md), [commit_meaning_temporal.md](commit_meaning_temporal.md), [memory_layer.md](memory_layer.md), [superpowers/specs/2026-10-09-memory-absorption-design.md](superpowers/specs/2026-10-09-memory-absorption-design.md)
+**Related:** [code_ingest_polyglot_and_rules.md](code_ingest_polyglot_and_rules.md), [log_analysis_pipeline.md](log_analysis_pipeline.md), [commit_meaning_temporal.md](commit_meaning_temporal.md), [memory_layer.md](memory_layer.md), superpowers/specs/2026-10-09-memory-absorption-design.md
 
 Comparison used when deciding how Ibis should relate to the “agent memory” wave without mistaking memory APIs for a code intelligence product.
 
