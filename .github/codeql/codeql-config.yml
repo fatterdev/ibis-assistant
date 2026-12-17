@@ -1,0 +1,25 @@
+name: "Ibis Assistant CodeQL configuration"
+
+# The default suite plus lower-severity and lower-precision security queries.
+# security-and-quality is deliberately not used: its maintainability queries
+# duplicate clippy and the extension test suite.
+queries:
+  - uses: security-extended
+
+# Build outputs and downloaded dependencies are never committed to the public
+# repository, but a local build can leave them in the checkout. Test and build
+# scripts are excluded too: they run only on trusted CI inputs and are not
+# shipped. Excluding both keeps the scan focused on product code.
+paths-ignore:
+  - "target"
+  - "vscode-extension/node_modules"
+  - "vscode-extension/out"
+  - "vscode-extension/.vscode-test"
+  - "vscode-extension/scripts"
+  - "vscode-extension/vendor"
+  - "site/dist"
+  - "site/public/api"
+  - "site/scripts"
+  - "**/node_modules"
+  - "release"
+  - "deploy/surreal"
