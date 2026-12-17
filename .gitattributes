@@ -1,0 +1,8 @@
+# Docker artifacts build on Linux: keep them LF on every checkout
+# (autocrlf would inject CRLF into the Dockerfile's shell loops).
+deploy/Dockerfile text eol=lf
+deploy/docker-compose.yml text eol=lf
+deploy/docker-compose.surrealdb.yml text eol=lf
+deploy/Caddyfile.surrealdb text eol=lf
+deploy/.env.example text eol=lf
+.dockerignore text eol=lf

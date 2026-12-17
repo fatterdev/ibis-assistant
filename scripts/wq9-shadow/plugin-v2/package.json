@@ -1,0 +1,9 @@
+{
+  "name": "ibis-dynamics-shadow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  }
+}

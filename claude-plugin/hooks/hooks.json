@@ -1,0 +1,12 @@
+{
+  "description": "Ibis session capture: one CLI line, no hook logic.",
+  "hooks": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "ibis hook claude-code",
+        "timeout": 30
+      }
+    ]
+  }
+}

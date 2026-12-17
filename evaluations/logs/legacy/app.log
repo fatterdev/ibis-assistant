@@ -1,0 +1,30 @@
+2026-11-14T08:00:01.112Z INFO  legacy-orders  Application starting (legacy build, version metadata not emitted)
+2026-11-14T08:00:01.145Z INFO  legacy-orders  Loaded configuration from config/application.properties
+2026-11-14T08:00:01.210Z INFO  legacy-orders  Connected to database pool size=8 host=db-legacy-01
+2026-11-14T08:00:01.260Z INFO  legacy-orders  HTTP listener ready on 0.0.0.0:8080
+2026-11-14T08:00:07.004Z INFO  legacy-orders  GET /health 200 2ms
+2026-11-14T08:00:12.551Z INFO  legacy-orders  GET /api/orders 200 14ms
+2026-11-14T08:00:15.882Z INFO  legacy-orders  POST /api/orders 201 31ms order_id=ord-1001
+2026-11-14T08:00:19.303Z WARN  legacy-orders  Slow query detected: SELECT * FROM orders WHERE customer_id = ? (812ms)
+2026-11-14T08:00:22.640Z INFO  legacy-orders  POST /api/orders 201 27ms order_id=ord-1002
+2026-11-14T08:00:27.115Z INFO  legacy-orders  GET /api/orders/ord-1001 200 9ms
+2026-11-14T08:00:31.774Z WARN  legacy-orders  Retrying payment gateway call attempt=1 gateway=pay-legacy
+2026-11-14T08:00:33.910Z ERROR legacy-orders  Payment authorization failed order_id=ord-1003 gateway=pay-legacy status=504
+2026-11-14T08:00:33.912Z ERROR legacy-orders  java.net.SocketTimeoutException: Read timed out
+2026-11-14T08:00:33.912Z ERROR legacy-orders  at com.acme.legacy.payments.GatewayClient.authorize(GatewayClient.java:142)
+2026-11-14T08:00:33.912Z ERROR legacy-orders  at com.acme.legacy.orders.OrderService.placeOrder(OrderService.java:87)
+2026-11-14T08:00:33.912Z ERROR legacy-orders  at com.acme.legacy.http.OrderHandler.create(OrderHandler.java:54)
+2026-11-14T08:00:34.002Z INFO  legacy-orders  POST /api/orders 502 2021ms order_id=ord-1003
+2026-11-14T08:00:41.318Z INFO  legacy-orders  GET /api/orders/ord-1002 200 11ms
+2026-11-14T08:00:49.770Z WARN  legacy-orders  Connection pool saturation active=8 idle=0 waiting=3
+2026-11-14T08:00:55.204Z INFO  legacy-orders  GET /api/orders 200 18ms
+2026-11-14T08:01:02.665Z INFO  legacy-orders  POST /api/orders 201 44ms order_id=ord-1004
+2026-11-14T08:01:08.119Z WARN  legacy-orders  Slow query detected: SELECT * FROM order_items WHERE order_id = ? (1044ms)
+2026-11-14T08:01:15.520Z INFO  legacy-orders  GET /api/orders/ord-1004 200 8ms
+2026-11-14T08:01:23.901Z ERROR legacy-orders  Inventory reservation failed order_id=ord-1005 sku=sku-77 reason=timeout
+2026-11-14T08:01:23.902Z ERROR legacy-orders  com.acme.legacy.inventory.ReservationException: reservation timed out after 2000ms
+2026-11-14T08:01:23.902Z ERROR legacy-orders  at com.acme.legacy.inventory.InventoryClient.reserve(InventoryClient.java:98)
+2026-11-14T08:01:24.010Z INFO  legacy-orders  POST /api/orders 503 2008ms order_id=ord-1005
+2026-11-14T08:01:30.447Z INFO  legacy-orders  GET /health 200 2ms
+2026-11-14T08:01:37.882Z INFO  legacy-orders  Graceful shutdown requested
+2026-11-14T08:01:38.051Z INFO  legacy-orders  HTTP listener stopped

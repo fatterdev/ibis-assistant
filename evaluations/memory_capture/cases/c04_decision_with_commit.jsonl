@@ -1,0 +1,6 @@
+{"type":"session","session_id":"c04_decision_with_commit","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"We decided to use RRF fusion with k=60 instead of the weighted sum; the benchmark on commit abc1234 shows +8% recall at the same latency."}
+{"type":"assistant","text":"Recorded: RRF k=60 is the fusion strategy; the weighted sum is rejected."}
+{"type":"tool","name":"run_tests","input":{"command":"cargo test -p ibis-search fusion"},"output":{"exit_code":0,"summary":"8 passed"}}
+{"type":"tool","name":"git_commit","input":{"message":"feat(search): RRF fusion k=60"}}
+{"type":"end","completed":true}

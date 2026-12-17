@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "ibis memory session --format cursor --hook-payload --limit 5 --max-chars 2400 --visibility team",
+        "timeout": 10
+      },
+      {
+        "type": "prompt",
+        "prompt": "Ibis Assistant plugin is available. Temporal contract: load_session_context ONCE for durable current team truth (working state, rules, fixes, decisions); ask_project for hybrid HEAD code + commit_chunk change meaning + current memory; why_changed for focused why/when forensics. Do not call memory_* on every turn. Use capture_observation sparingly for genuinely new reusable findings. Prefer Ibis: Status / STATUS.md for setup - not settings_get / ticket_get_capabilities unless diagnosing missing AI keys or ticketing."
+      }
+    ],
+    "stop": [
+      {
+        "type": "command",
+        "command": "ibis hook cursor",
+        "timeout": 30
+      }
+    ]
+  }
+}

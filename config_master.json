@@ -1,0 +1,315 @@
+{
+  "port": 3030,
+  "runtime_mode": "personal",
+  "mode": "sse",
+  "db_url": "ws://127.0.0.1:8000/rpc",
+  "db_namespace": "ibis",
+  "db_database": "analysis",
+  "db_user": "root",
+  "db_password": "root",
+  "db_data_path": "./db",
+  "db_auto_update": true,
+  "db": {
+    "mode": "embedded",
+    "required": true
+  },
+  "runtime": {
+    "role": "all",
+    "leases": {
+      "enabled": false,
+      "schema_owner": true,
+      "lease_secs": 30,
+      "heartbeat_secs": 10
+    },
+    "worker": {
+      "duties": ["consolidation", "notifications", "polling", "batch", "indexing", "health"]
+    },
+    "auto": {
+      "capabilities": [],
+      "allow_heavy": false,
+      "affinity": {
+        "repos": []
+      }
+    }
+  },
+  "ai": {
+    "embedding": {
+      "provider": "ollama",
+      "model": "nomic-embed-text",
+      "url": "http://127.0.0.1:11434",
+      "auto_start": true,
+      "auto_update": true
+    },
+    "reasoning": {
+      "provider": "hybrid",
+      "model": "auto",
+      "context_only_fallback": true,
+      "clouds": {
+        "gemini": {
+          "keys": [
+            {
+              "key": "",
+              "rpm": 15,
+              "tpm": 30000,
+              "rpd": 1500,
+              "owner": "default"
+            }
+          ]
+        },
+        "openai_compat": {
+          "base_url": "https://api.openai.com/v1",
+          "api_key": "",
+          "model": "gpt-4.1"
+        },
+        "claude": {
+          "api_key": "",
+          "model": "claude-sonnet-4"
+        }
+      },
+      "routing": {
+        "mode": "auto",
+        "local_provider": "ollama",
+        "cloud_provider": "auto",
+        "cloud_fallback_order": ["gemini", "openai_compat", "claude"],
+        "use_cloud_when_no_gpu": true,
+        "local_timeout_ms": 120000
+      },
+      "model_overrides": {
+        "S": "granite4.1:3b",
+        "M": "qwen2.5-coder:7b",
+        "L": "gemma4:12b",
+        "XL": "muse-glimmer"
+      }
+    },
+    "consolidation": {
+      "enabled": true,
+      "interval_secs": 3600,
+      "dup_similarity_min": 0.80,
+      "safe_merge_similarity": 0.90
+    },
+    "observations": {
+      "enabled": true,
+      "min_cluster_size": 2,
+      "max_members": 12,
+      "hub_degree_max": 10,
+      "max_clusters_per_repo": 25,
+      "max_members_examined": 500,
+      "max_scopes_per_project": 8,
+      "max_llm_summaries_per_pass": 10,
+      "families": ["fix_root_cause", "issue", "symbol", "file"],
+      "decide_shadow": false
+    }
+  },
+  "redmine_url": "",
+  "redmine_key": "",
+  "discovery_root": "./repos",
+  "logs_root": "./logs",
+  "smtp": {
+    "enabled": false,
+    "host": "",
+    "port": 587,
+    "user": "",
+    "password": "",
+    "from": "",
+    "to": ""
+  },
+  "log_ingestion": {
+    "http": {
+      "enabled": false,
+      "api_key": "",
+      "mode": "sync",
+      "keys": []
+    },
+    "polling": [],
+    "spool": {
+      "mode": "direct",
+      "dir": "",
+      "quota_bytes": 536870912,
+      "fsync": true,
+      "rotate": "daily",
+      "rotate_max_bytes": 67108864
+    },
+    "stream": {
+      "max_batch": 1000,
+      "max_line": 65536,
+      "max_body": 8388608
+    },
+    "version_aware": {
+      "enabled": false,
+      "data_heuristic": false
+    },
+    "review": {
+      "enabled": false
+    },
+    "naming": {
+      "templates": []
+    },
+    "sink": {
+      "timeout_ms": 5000
+    },
+    "coordination": {
+      "idempotency": true,
+      "idempotency_ttl_secs": 86400,
+      "notification_claim": true,
+      "notification_claim_lease_secs": 120
+    }
+  },
+  "auto_scan": false,
+  "git_repos": [],
+  "projects": [],
+  "git_tokens": {
+    "default": ""
+  },
+  "log_file": "./server.log",
+  "log_level": "INFO",
+  "memory": {
+    "projection_enabled": false,
+    "capture": {
+      "mode": "hybrid",
+      "max_delta_chars": 16000,
+      "max_turns": 12,
+      "retention_days": 14,
+      "redact": true,
+      "policy_version": "capture_policy.v1",
+      "fast_path": {
+        "min_files_changed": 1,
+        "min_tool_calls": 2,
+        "require_completed": true,
+        "signals": [
+          "file_edit",
+          "test_run",
+          "build",
+          "commit",
+          "pr",
+          "config_change",
+          "dependency_change",
+          "schema_migration",
+          "user_correction",
+          "explicit_intent"
+        ]
+      },
+      "keywords": [
+        "remember",
+        "decision",
+        "rule",
+        "constraint",
+        "never",
+        "always",
+        "from now on",
+        "ricorda",
+        "decisione",
+        "regola",
+        "vincolo",
+        "mai",
+        "sempre",
+        "da ora in poi"
+      ]
+    },
+    "dynamics": {
+      "enabled": true,
+      "mode": "shadow",
+      "ingest": { "enabled": false },
+      "retrieval": { "enabled": false },
+      "promotion": {
+        "enabled": false,
+        "min_sessions": 2,
+        "min_anchors": 2,
+        "min_access_count": 4,
+        "min_glial_trace": 0.50,
+        "min_confidence": 0.75,
+        "residual_surprise_max": 0.35,
+        "residual_gamma": 0.8,
+        "slow_pass_interval_secs": 604800
+      },
+      "decay_sweep": { "enabled": false },
+      "fast_weights": {
+        "slots": 16,
+        "tau_attn": 0.15,
+        "eta_slot": 0.10,
+        "mu_slot": 0.05,
+        "alloc_threshold": 0.65,
+        "gamma_slot": 0.90
+      },
+      "surprise": {
+        "semantic_weight": 0.55,
+        "structural_weight": 0.30,
+        "ticket_weight": 0.15,
+        "theta_min": 0.45,
+        "theta_max": 0.85,
+        "theta_k": 1.5,
+        "cold_start_threshold": 0.55,
+        "min_members_for_dynamic_threshold": 8
+      },
+      "momentum": {
+        "gamma_event": 0.75,
+        "beta0": 0.45,
+        "tau_fast_secs": 21600,
+        "tau_medium_secs": 259200,
+        "tau_slow_secs": 2592000,
+        "propagation_depth": 2,
+        "propagation_max_nodes": 20,
+        "propagation_gamma": 0.5,
+        "reflection_momentum_threshold": 0.65,
+        "reflection_hard_threshold": 0.75,
+        "reflection_extreme_threshold": 0.90
+      },
+      "top_down": { "kappa": 0.8 },
+      "synapse": {
+        "lambda_base": 0.02,
+        "lambda_g": 0.002,
+        "glial_boost_distinct_session": 0.25,
+        "glial_boost_same_session": 0.05,
+        "w_min": 0.05,
+        "w_max": 2.0
+      },
+      "decay": {
+        "default_rate": 0.02,
+        "access_boost": 0.15,
+        "structural_changed_factor": 0.25,
+        "structural_deleted_factor": 0.0,
+        "structural_unknown_factor": 0.75,
+        "min_weight": 0.15,
+        "tier_floor": { "fast": 0.05, "medium": 0.20, "slow": 0.60 }
+      },
+      "buffer": {
+        "flush_interval_secs": 2,
+        "flush_entries": 256
+      },
+      "access_log": { "enabled": true, "top_hits": 3, "retention_days": 90 },
+      "reflection": { "cooldown_secs": 600, "max_tasks_per_project": 5 },
+      "payload_budget": {
+        "session_context_max_tokens": 4000,
+        "memory_search_max_tokens": 2000,
+        "memory_expand_max_tokens": 4000
+      }
+    }
+  },
+  "health": {
+    "enabled": true,
+    "light_secs": 60,
+    "full_secs": 900,
+    "rollup_secs": 86400,
+    "retention_days": 30,
+    "snapshot_retention_days": 7,
+    "query_timeout_ms": 2000,
+    "max_projects": 50,
+    "advice": {
+      "mode": "auto_safe",
+      "dry_run": false,
+      "cooldown_secs": 3600,
+      "max_per_day": 20,
+      "auto_ingest": true,
+      "auto_ingest_max_per_day": 3,
+      "rules": {}
+    },
+    "notify": {
+      "resource": true,
+      "session_start": true,
+      "tool_footer": true,
+      "footer_severity": "error"
+    }
+  },
+  "world_state": {
+    "code_cache_disabled": false
+  }
+}

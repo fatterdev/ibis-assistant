@@ -1,0 +1,3 @@
+{"role":"user","message":{"content":[{"type":"text","text":"The retry predicate is too narrow; widen it."}]},"timestamp":"2026-11-20T10:00:00Z"}
+{"role":"assistant","message":{"content":[{"type":"text","text":"Widening the predicate."}]},"timestamp":"2026-11-20T10:00:05Z"}
+{"type":"turn_ended","status":"completed","timestamp":"2026-11-20T10:00:09Z"}

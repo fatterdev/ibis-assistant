@@ -1,0 +1,146 @@
+name: Settings SPA smoke
+
+# Headless-Chrome smoke for the embedded settings SPA (WQ-8 R8).
+#
+# This workflow is deliberately separate from `ci.yml`: it needs a real
+# browser, and a missing/broken Chrome install must not block unrelated CI.
+# The Chrome-dependent steps are skipped (with a warning) when no browser is
+# found; the deterministic `spa_onboarding` gate always runs.
+#
+# Local procedure and failure triage: scripts/settings-spa-smoke.md
+
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: settings-spa-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  headless-smoke:
+    name: Headless Chrome smoke (settings SPA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Deterministic SPA gate (no browser)
+        run: cargo test -p ibis-settings --test spa_onboarding
+
+      - name: Detect Chrome
+        id: chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=""
+          for name in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$name" >/dev/null 2>&1; then
+              candidate="$(command -v "$name")"
+              break
+            fi
+          done
+          if [ -z "$candidate" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Chrome not available::Skipping the headless SPA smoke; the deterministic spa_onboarding gate still runs."
+            exit 0
+          fi
+          if ! version="$("$candidate" --version 2>/dev/null)"; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Chrome not usable::Skipping the headless SPA smoke; the deterministic spa_onboarding gate still runs."
+            exit 0
+          fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "path=$candidate" >> "$GITHUB_OUTPUT"
+          echo "$version"
+
+      # The runner image normally ships Chrome. Install Chrome for Testing only
+      # when it is missing; a failed download must not fail the job (the smoke
+      # is skipped below instead).
+      - name: Install Chrome (fallback)
+        id: setup-chrome
+        if: steps.chrome.outputs.available != 'true'
+        uses: browser-actions/setup-chrome@v1
+        continue-on-error: true
+
+      - name: Resolve Chrome
+        id: browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="${{ steps.chrome.outputs.path }}"
+          if [ -z "$candidate" ]; then
+            candidate="${{ steps.setup-chrome.outputs.chrome-path }}"
+          fi
+          if [ -n "$candidate" ] && [ -x "$candidate" ] && version="$("$candidate" --version 2>/dev/null)"; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "path=$candidate" >> "$GITHUB_OUTPUT"
+            echo "$version"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Chrome unavailable::Skipping the headless SPA smoke; the deterministic spa_onboarding gate still runs."
+          fi
+
+      - name: Build smoke server
+        if: success() && steps.browser.outputs.available == 'true'
+        run: cargo test -p ibis-settings --test spa_browser_smoke --no-run
+
+      - name: Run headless Chrome smoke
+        if: success() && steps.browser.outputs.available == 'true'
+        shell: bash
+        env:
+          CHROME_PATH: ${{ steps.browser.outputs.path }}
+          IBIS_SETTINGS_SPA_URL_FILE: ${{ runner.temp }}/ibis-settings-spa-smoke-url.txt
+        run: |
+          set -euo pipefail
+          rm -f "$IBIS_SETTINGS_SPA_URL_FILE"
+          cargo test -p ibis-settings --test spa_browser_smoke -- --ignored --nocapture serve_spa_for_browser_smoke > "$RUNNER_TEMP/spa-smoke-server.log" 2>&1 &
+          server_pid=$!
+          cleanup() {
+            pkill -P "$server_pid" 2>/dev/null || true
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 120); do
+            if [ -s "$IBIS_SETTINGS_SPA_URL_FILE" ]; then
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "::error::The SPA smoke server exited before publishing a URL."
+              cat "$RUNNER_TEMP/spa-smoke-server.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ ! -s "$IBIS_SETTINGS_SPA_URL_FILE" ]; then
+            echo "::error::Timed out waiting for the SPA smoke server."
+            cat "$RUNNER_TEMP/spa-smoke-server.log"
+            exit 1
+          fi
+          node scripts/settings-spa-smoke.mjs \
+            --url "$(cat "$IBIS_SETTINGS_SPA_URL_FILE")" \
+            --chrome "$CHROME_PATH" \
+            --artifacts-dir artifacts/settings-spa-smoke
+
+      - name: Upload smoke artifacts
+        if: always() && steps.browser.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-spa-smoke
+          path: artifacts/settings-spa-smoke/
+          if-no-files-found: warn
+          retention-days: 7

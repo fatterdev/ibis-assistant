@@ -1,0 +1,5 @@
+{"type":"session","session_id":"c01_rule_explicit","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"From now on, never retry a write after a transaction conflict more than 3 times; surface the conflict instead."}
+{"type":"assistant","text":"Understood. I will treat that as a project rule and add it to the retry policy."}
+{"type":"tool","name":"edit_file","input":{"path":"crates/ibis-db/src/exec.rs"},"output":{"ok":true}}
+{"type":"end","completed":true}

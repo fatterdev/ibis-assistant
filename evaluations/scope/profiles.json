@@ -1,0 +1,61 @@
+{
+  "note": "workerType and API field names must be verified against the live Scope instance at D1 (see README). extensions are accepted only by the VS Code Copilot worker.",
+  "mcpServers": [
+    {
+      "slug": "ibis",
+      "label": "Ibis",
+      "transport": "stdio",
+      "command": "ibis",
+      "args": ["-mode", "stdio", "-runtime-mode", "plugin"],
+      "env": { "RUNTIME_MODE": "plugin" }
+    }
+  ],
+  "skills": [
+    {
+      "slug": "ibis-usage",
+      "source": "github/fatterdev/ibis-assistant/plugin/skills/usage"
+    },
+    {
+      "slug": "ibis-readiness",
+      "source": "github/fatterdev/ibis-assistant/plugin/skills/readiness"
+    },
+    {
+      "slug": "ibis-remember",
+      "source": "github/fatterdev/ibis-assistant/plugin/skills/remember"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "base-no-ibis",
+      "workerType": "TODO-verify-worker-type",
+      "model": "TODO-verify-model-id",
+      "mcpServers": [],
+      "skillRevisions": [],
+      "extensions": []
+    },
+    {
+      "name": "ibis-mcp",
+      "workerType": "TODO-verify-worker-type",
+      "model": "TODO-verify-model-id",
+      "mcpServers": ["ibis"],
+      "skillRevisions": [],
+      "extensions": []
+    },
+    {
+      "name": "ibis-assistant-full",
+      "workerType": "TODO-verify-worker-type",
+      "model": "TODO-verify-model-id",
+      "mcpServers": ["ibis"],
+      "skillRevisions": [
+        "github/fatterdev/ibis-assistant/plugin/skills/usage",
+        "github/fatterdev/ibis-assistant/plugin/skills/readiness",
+        "github/fatterdev/ibis-assistant/plugin/skills/remember"
+      ],
+      "extensions": ["fatterdev.ibis-assistant"]
+    }
+  ],
+  "workers": [
+    "vscode-copilot",
+    "claude-code"
+  ]
+}

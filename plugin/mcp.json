@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ibis": {
+      "type": "stdio",
+      "command": "ibis",
+      "args": ["-mode", "stdio", "-runtime-mode", "plugin"],
+      "env": {
+        "RUNTIME_MODE": "plugin"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{"type":"session","session_id":"c10_personal_local_only","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"My personal notes must stay local-only; never send them to a cloud model."}
+{"type":"assistant","text":"Understood: personal capture stays local_only:M, no cloud fallback."}
+{"type":"tool","name":"edit_file","input":{"path":"crates/ibis-core/src/config.rs"}}
+{"type":"end","completed":true}

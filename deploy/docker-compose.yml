@@ -1,0 +1,65 @@
+# Ibis Assistant team server (F4 §B.2) — docs/team_server.md is the runbook.
+#
+# First start builds the image from the repository root; subsequent starts
+# reuse it (`docker compose up -d --build` after pulling a new revision).
+# The data volume is the SurrealDB store (SoT) plus the sidecar ledger.
+#
+# WQ-10 external database (docs/shared_topology.md): start
+# `docker-compose.surrealdb.yml` first, set DB_MODE=remote and un-comment the
+# SURREAL_* block below. Both files share the `ibis-shared` network, so the
+# service name `surrealdb` resolves inside this container. With the defaults
+# (`DB_MODE=embedded`, `RUNTIME_ROLE=all`) nothing changes: the runtime spawns
+# its own sidecar and every worker runs in this process.
+services:
+  ibis:
+    image: ghcr.io/fatterdev/ibis-assistant/ibis-team:0.3.0
+    # Local development build: use the overlay
+    #   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.build.yml up -d --build
+    container_name: ibis-team
+    init: true                    # reap the SurrealDB sidecar on shutdown
+    restart: unless-stopped       # the restart policy owns sidecar recovery
+    ports:
+      - "3030:3030"               # /mcp (Streamable HTTP) + discovery + settings UI
+    volumes:
+      - ibis-team-data:/data      # SurrealDB data file + sidecar ledger (SoT)
+      # Optional team config (git_repos, discovery_root, ai.*, smtp, …):
+      # mount read-write if the settings UI should persist changes.
+      # - ./config.json:/opt/ibis/config.json
+    extra_hosts:
+      # Reach the host Ollama from Linux/WSL engines (Docker Desktop also
+      # provides the alias; this makes the compose path work either way).
+      - "host.docker.internal:host-gateway"
+    environment:
+      LOG_LEVEL: INFO
+      # WQ-10 topology. Defaults keep today's behavior (embedded sidecar, every
+      # surface and duty in this process).
+      DB_MODE: ${DB_MODE:-embedded}
+      RUNTIME_ROLE: ${RUNTIME_ROLE:-all}
+      # Embeddings default to Ollama on 127.0.0.1 — unreachable inside the
+      # container. Point at the host (or a LAN Ollama) for memory_add etc.:
+      EMBEDDING_URL: http://host.docker.internal:11434
+      EMBEDDING_MODEL: nomic-embed-text
+      # Persist the runtime log beside the data (docker logs holds stdout):
+      # LOG_FILE: /data/ibis.log
+      # Move off the root/root defaults (applied to the embedded SurrealDB):
+      # SURREAL_USER: ibis
+      # SURREAL_PASS: change-me
+      #
+      # External SurrealDB (WQ-10 T1.4). Start docker-compose.surrealdb.yml
+      # first; the shared network resolves the service name. Un-comment the
+      # whole block and set DB_MODE=remote:
+      # SURREAL_URL: ws://surrealdb:8000/rpc
+      # SURREAL_NS: ibis
+      # SURREAL_DB: analysis
+      # SURREAL_USER: ${SURREAL_USER:-root}
+      # SURREAL_PASS: ${SURREAL_PASS:?set SURREAL_PASS in deploy/.env}
+    networks:
+      - ibis-shared
+
+volumes:
+  ibis-team-data:
+
+networks:
+  # Shared with docker-compose.surrealdb.yml (external DB topology).
+  ibis-shared:
+    name: ibis-shared

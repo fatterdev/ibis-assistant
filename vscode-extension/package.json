@@ -1,0 +1,830 @@
+{
+  "name": "ibis-assistant",
+  "displayName": "Ibis Assistant",
+  "description": "Living project memory over MCP for VS Code. Spawns an isolated Ibis Assistant (Rust) stdio child or attaches to a shared personal runtime for graph, logs, tickets, and typed memory.",
+  "version": "1.1.0",
+  "publisher": "fatterdev",
+  "license": "Apache-2.0",
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#075351",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.144.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "ibis",
+    "mcp",
+    "memory",
+    "knowledge graph",
+    "git",
+    "logs",
+    "ai",
+    "ollama",
+    "project memory",
+    "code intelligence",
+    "surreal",
+    "assistant"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ibis.openSettings",
+        "title": "Ibis Assistant: Open Settings"
+      },
+      {
+        "command": "ibis.openExtensionSettings",
+        "title": "Ibis Assistant: Open Extension Settings (VS Code)"
+      },
+      {
+        "command": "ibis.showOutput",
+        "title": "Ibis Assistant: Show Output"
+      },
+      {
+        "command": "ibis.status",
+        "title": "Ibis Assistant: Status"
+      },
+      {
+        "command": "ibis.readiness",
+        "title": "Ibis Assistant: Readiness"
+      },
+      {
+        "command": "ibis.usage",
+        "title": "Ibis Assistant: Usage"
+      },
+      {
+        "command": "ibis.syncCopilotMemory",
+        "title": "Ibis Assistant: Sync Copilot Memory"
+      },
+      {
+        "command": "ibis.workspace.refresh",
+        "title": "Ibis Assistant: Refresh Workspace Report",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ibis.workspace.scan",
+        "title": "Ibis Assistant: Scan Workspace Repo",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "ibis.workspace.import",
+        "title": "Ibis Assistant: Import Memories",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "ibis.workspace.open",
+        "title": "Ibis Assistant: Open Repo Folder",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "ibis.healthReport",
+        "title": "Ibis Assistant: Health Report"
+      },
+      {
+        "command": "ibis.activity.refresh",
+        "title": "Ibis Assistant: Refresh Activity",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "ibis.activity.open",
+        "title": "Ibis Assistant: Open Activity"
+      },
+      {
+        "command": "ibis.operations.open",
+        "title": "Ibis Assistant: Open Operations"
+      },
+      {
+        "command": "ibis.operations.openInEditor",
+        "title": "Ibis Assistant: Open Operations in Editor Tab"
+      },
+      {
+        "command": "ibis.runtime.open",
+        "title": "Ibis Assistant: Open Runtime"
+      },
+      {
+        "command": "ibis.startDaemon",
+        "title": "Ibis Assistant: Start Daemon"
+      },
+      {
+        "command": "ibis.remember",
+        "title": "Ibis Assistant: Remember",
+        "icon": "$(add)"
+      },
+      {
+        "command": "ibis.setWorkingState",
+        "title": "Ibis Assistant: Set working state"
+      },
+      {
+        "command": "ibis.captureSession",
+        "title": "Ibis Assistant: Capture Session",
+        "icon": "$(save)"
+      },
+      {
+        "command": "ibis.memory.search",
+        "title": "Ibis Assistant: Search Memory",
+        "icon": "$(search)"
+      },
+      {
+        "command": "ibis.memory.refresh",
+        "title": "Ibis Assistant: Refresh Memory",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "ibis.memory.toggleStatusFilter",
+        "title": "Ibis Assistant: Toggle Memory Status Filter",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "ibis.memory.openDetail",
+        "title": "Ibis Assistant: Open Memory Detail"
+      },
+      {
+        "command": "ibis.memory.share",
+        "title": "Ibis Assistant: Share Memory"
+      },
+      {
+        "command": "ibis.memory.archive",
+        "title": "Ibis Assistant: Archive Memory"
+      },
+      {
+        "command": "ibis.memory.reviewAccept",
+        "title": "Ibis Assistant: Accept Pending Memory"
+      },
+      {
+        "command": "ibis.memory.reviewArchive",
+        "title": "Ibis Assistant: Archive Pending Memory"
+      },
+      {
+        "command": "ibis.memory.supersede",
+        "title": "Ibis Assistant: Supersede Memory"
+      },
+      {
+        "command": "ibis.memory.updateContent",
+        "title": "Ibis Assistant: Update Memory Content"
+      },
+      {
+        "command": "ibis.memory.correct",
+        "title": "Ibis Assistant: Correct Memory"
+      },
+      {
+        "command": "ibis.rememberSelection",
+        "title": "Ibis Assistant: Remember Selection"
+      },
+      {
+        "command": "ibis.rememberFile",
+        "title": "Ibis Assistant: Remember File"
+      },
+      {
+        "command": "ibis.openWalkthrough",
+        "title": "Ibis Assistant: Get Started Walkthrough"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ibis",
+          "title": "Ibis Assistant",
+          "icon": "assets/activitybar.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "ibisPanel",
+          "title": "Ibis Assistant",
+          "icon": "assets/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "ibis": [
+        {
+          "id": "ibis.activity",
+          "name": "Activity",
+          "type": "webview"
+        },
+        {
+          "id": "ibis.memoryExplorer",
+          "name": "Memory"
+        },
+        {
+          "id": "ibis.runtime",
+          "name": "Runtime",
+          "type": "webview"
+        }
+      ],
+      "ibisPanel": [
+        {
+          "id": "ibis.operations",
+          "name": "Operations",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "ibis.memoryExplorer",
+        "contents": "No project memory in this runtime yet.\n[Remember a memory](command:ibis.remember) [Capture session](command:ibis.captureSession) [Search memory](command:ibis.memory.search)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "ibis.activity.refresh",
+          "group": "navigation@1",
+          "when": "view == ibis.activity"
+        },
+        {
+          "command": "ibis.operations.openInEditor",
+          "group": "navigation@1",
+          "when": "view == ibis.operations"
+        },
+        {
+          "command": "ibis.operations.open",
+          "group": "navigation@2",
+          "when": "view == ibis.operations"
+        },
+        {
+          "command": "ibis.activity.refresh",
+          "group": "navigation@1",
+          "when": "view == ibis.runtime"
+        },
+        {
+          "command": "ibis.remember",
+          "group": "navigation@1",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.captureSession",
+          "group": "navigation@2",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.memory.search",
+          "group": "navigation@3",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.memory.refresh",
+          "group": "navigation@4",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.memory.toggleStatusFilter",
+          "group": "navigation@5",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.openSettings",
+          "group": "1_ibis@1",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.openExtensionSettings",
+          "group": "1_ibis@2",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.status",
+          "group": "1_ibis@3",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.healthReport",
+          "group": "1_ibis@4",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.showOutput",
+          "group": "1_ibis@5",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.setWorkingState",
+          "group": "1_ibis@6",
+          "when": "view == ibis.memoryExplorer"
+        },
+        {
+          "command": "ibis.openWalkthrough",
+          "group": "1_ibis@7",
+          "when": "view == ibis.memoryExplorer"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "ibis.memory.share",
+          "when": "viewItem =~ /^ibisMemoryEntry(Updatable)?$/",
+          "group": "curation@1"
+        },
+        {
+          "command": "ibis.memory.archive",
+          "when": "viewItem =~ /^ibisMemoryEntry(Updatable)?$/",
+          "group": "curation@2"
+        },
+        {
+          "command": "ibis.memory.supersede",
+          "when": "viewItem =~ /^ibisMemoryEntry(Updatable)?$/",
+          "group": "curation@3"
+        },
+        {
+          "command": "ibis.memory.updateContent",
+          "when": "viewItem == ibisMemoryEntryUpdatable",
+          "group": "curation@4"
+        },
+        {
+          "command": "ibis.memory.correct",
+          "when": "viewItem =~ /^ibisMemoryEntry(Updatable)?$/",
+          "group": "curation@5"
+        },
+        {
+          "command": "ibis.memory.reviewAccept",
+          "when": "viewItem == ibisMemoryEntryPending",
+          "group": "review@1"
+        },
+        {
+          "command": "ibis.memory.reviewArchive",
+          "when": "viewItem == ibisMemoryEntryPending",
+          "group": "review@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ibis.memory.openDetail",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.share",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.archive",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.supersede",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.updateContent",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.correct",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.reviewAccept",
+          "when": "false"
+        },
+        {
+          "command": "ibis.memory.reviewArchive",
+          "when": "false"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "ibis.rememberSelection",
+          "when": "editorTextFocus && editorHasSelection",
+          "group": "9_ibis@1"
+        },
+        {
+          "command": "ibis.rememberFile",
+          "when": "editorTextFocus",
+          "group": "9_ibis@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "ibis.rememberFile",
+          "group": "9_ibis@1"
+        }
+      ]
+    },
+    "chatInstructions": [
+      {
+        "id": "ibis-session-contract",
+        "name": "ibis-session-contract",
+        "description": "Ibis Assistant session contract: when to load session context, the tool selection map, and memory hygiene rules",
+        "path": "./instructions/ibis-session-contract.instructions.md"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "ibis-onboarding",
+        "title": "Get Started with Ibis Assistant",
+        "description": "Connect VS Code to the Ibis Assistant runtime and start capturing project memory.",
+        "steps": [
+          {
+            "id": "install-binary",
+            "title": "Install the ibis binary",
+            "description": "Download the runtime from GitHub Releases (no Rust toolchain needed), or point `ibis.runtime.binaryPath` at an existing binary.",
+            "media": {
+              "markdown": "walkthrough/install-binary.md"
+            },
+            "completionEvents": [
+              "onCommand:ibis.openExtensionSettings"
+            ]
+          },
+          {
+            "id": "choose-backend",
+            "title": "Choose how to reach the runtime",
+            "description": "Spawn an isolated child per window (default) or attach to a shared personal runtime.",
+            "media": {
+              "markdown": "walkthrough/choose-backend.md"
+            },
+            "completionEvents": [
+              "onSettingChanged:ibis.runtime.mode"
+            ]
+          },
+          {
+            "id": "browse-memory",
+            "title": "Browse memory and load session context",
+            "description": "Open the Ibis Assistant view, search typed memory, and let agents load the session contract.",
+            "media": {
+              "markdown": "walkthrough/browse-memory.md"
+            },
+            "completionEvents": [
+              "onView:ibis.memoryExplorer"
+            ]
+          },
+          {
+            "id": "remember-with-provenance",
+            "title": "Remember with provenance",
+            "description": "Capture a selection (with file:line range) or a whole-file fact; both bind to the source file and go stale when it changes.",
+            "media": {
+              "markdown": "walkthrough/remember-with-provenance.md"
+            },
+            "completionEvents": [
+              "onCommand:ibis.remember",
+              "onCommand:ibis.rememberSelection",
+              "onCommand:ibis.rememberFile"
+            ]
+          }
+        ]
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "ibis",
+        "label": "Ibis"
+      }
+    ],
+    "configuration": {
+      "title": "Ibis Assistant",
+      "properties": {
+        "ibis.runtime.mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "spawn",
+            "attach"
+          ],
+          "enumDescriptions": [
+            "Attach to the always-on personal daemon (default endpoint `http://127.0.0.1:3030/mcp`); the status bar shows **Ibis daemon offline** when it is unreachable and **Ibis Assistant: Start Daemon** can launch it detached.",
+            "Spawn an isolated `ibis -mode stdio -runtime-mode plugin` child (one per IDE, plugin data dir). Legacy/CI behavior, bit-for-bit.",
+            "Attach to the runtime at `#ibis.runtime.mcpUrl#` over Streamable HTTP without the daemon on/offline UX."
+          ],
+          "default": "auto",
+          "scope": "machine-overridable",
+          "order": 1,
+          "markdownDescription": "How the extension reaches Ibis MCP. `auto` attaches to the always-on personal daemon (`ibis run` / `ibis start`, default `http://127.0.0.1:3030/mcp`); `spawn` keeps the per-window isolated child; `attach` pins a custom endpoint. The `IBIS_MCP_URL` environment variable overrides the endpoint while `mcpUrl` is left at its default."
+        },
+        "ibis.runtime.mcpUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:3030/mcp",
+          "scope": "machine-overridable",
+          "order": 2,
+          "markdownDescription": "Streamable HTTP MCP endpoint used when `#ibis.runtime.mode#` is `auto` or `attach` (equivalent of the `IBIS_MCP_URL` environment variable). Start the daemon with **Ibis Assistant: Start Daemon**, `ibis start`, or `ibis run`."
+        },
+        "ibis.runtime.binaryPath": {
+          "type": "string",
+          "default": "ibis",
+          "scope": "machine-overridable",
+          "order": 3,
+          "markdownDescription": "Command name or absolute path of the Ibis Assistant binary used when spawning (equivalent of the `IBIS_BIN` environment variable) and by **Ibis Assistant: Start Daemon**."
+        },
+        "ibis.runtime.dataDir": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "order": 4,
+          "markdownDescription": "Override the plugin data directory (equivalent of the `IBIS_DATA_DIR` environment variable). Leave empty to use `%LOCALAPPDATA%\\ibis\\plugin` on Windows or the platform default."
+        },
+        "ibis.runtime.runtimeMode": {
+          "type": "string",
+          "enum": [
+            "plugin",
+            "personal",
+            "server"
+          ],
+          "default": "plugin",
+          "scope": "machine-overridable",
+          "order": 5,
+          "markdownDescription": "Value passed to `-runtime-mode` for a spawned child. Keep `plugin` for IDE-owned stdio children; `personal`/`server` are advanced runtime deployments."
+        },
+        "ibis.runtime.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine-overridable",
+          "order": 6,
+          "markdownDescription": "Extra CLI arguments appended after `-mode stdio -runtime-mode <mode>` when spawning the child."
+        },
+        "ibis.runtime.workspaceOverride": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "order": 7,
+          "markdownDescription": "Explicit opened-folder path exported as `IBIS_WORKSPACE` (equivalent of the `IBIS_WORKSPACE` environment variable). Leave empty to auto-detect the first VS Code workspace folder."
+        },
+        "ibis.runtime.autoAttach": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine-overridable",
+          "order": 8,
+          "markdownDescription": "Only in explicit `spawn` mode: first probe `#ibis.runtime.autoAttachProbeUrls#` and attach to a reachable personal runtime instead of starting an isolated child."
+        },
+        "ibis.runtime.autoAttachProbeUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "http://127.0.0.1:3030/mcp",
+            "http://127.0.0.1:3031/mcp"
+          ],
+          "scope": "machine-overridable",
+          "order": 9,
+          "markdownDescription": "Loopback Streamable HTTP MCP endpoints probed in order when `#ibis.runtime.autoAttach#` is enabled."
+        },
+        "ibis.mcp.registerProvider": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine-overridable",
+          "order": 20,
+          "markdownDescription": "Register the Ibis Assistant MCP server-definition provider so VS Code agent mode can start the server automatically. Requires a window reload when changed."
+        },
+        "ibis.lmBridge.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine-overridable",
+          "order": 21,
+          "markdownDescription": "Start the IDE language-model bridge on `127.0.0.1` so the runtime can use VS Code-provided models (runtime setting `ai.reasoning.use_ide_provided_models`). Requires a window reload when changed."
+        },
+        "ibis.lmBridge.port": {
+          "type": "number",
+          "default": 39201,
+          "minimum": 1024,
+          "maximum": 65535,
+          "scope": "machine-overridable",
+          "order": 22,
+          "markdownDescription": "Loopback port of the IDE LM bridge (equivalent of the `IBIS_LM_BRIDGE_PORT` environment variable). Requires a window reload when changed."
+        },
+        "ibis.lmBridge.url": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "order": 23,
+          "markdownDescription": "Explicit bridge URL exported as `IBIS_LM_BRIDGE_URL` to the runtime (equivalent of the same environment variable). Leave empty to derive `http://127.0.0.1:<port>` from `#ibis.lmBridge.port#`."
+        },
+        "ibis.lmBridge.modelFamily": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "order": 24,
+          "markdownDescription": "Optional `vscode.lm` model family filter (e.g. `gpt-4o`, `claude-3.5-sonnet`). Leave empty to use the first available IDE-provided model."
+        },
+        "ibis.settings.url": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "order": 30,
+          "markdownDescription": "Explicit Ibis Settings UI URL opened by **Ibis Assistant: Open Settings** (equivalent of the `IBIS_SETTINGS_URL` environment variable). Leave empty to probe `#ibis.settings.probeUrls#` and fall back to the MCP `settings_open_ui` tool."
+        },
+        "ibis.settings.probeUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "http://127.0.0.1:3030/settings/",
+            "http://127.0.0.1:3031/settings/"
+          ],
+          "scope": "machine-overridable",
+          "order": 31,
+          "markdownDescription": "Personal Settings UI endpoints probed in order by **Ibis Assistant: Open Settings** before falling back to the ephemeral loopback Settings URL from MCP `settings_open_ui`."
+        },
+        "ibis.settings.probeTimeoutMs": {
+          "type": "number",
+          "default": 800,
+          "minimum": 100,
+          "maximum": 10000,
+          "scope": "machine-overridable",
+          "order": 32,
+          "markdownDescription": "Per-endpoint timeout (milliseconds) when probing personal HTTP settings and auto-attach URLs."
+        },
+        "ibis.identity.actor": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "order": 33,
+          "markdownDescription": "Actor identity sent as the `X-Ibis-Actor` header on every MCP request in attach/daemon mode (equivalent of the `IBIS_ACTOR` environment variable). Attributes shared rows on team servers and drives the curation **Update Content** guard; leave empty to stay the anonymous local actor (`unknown`). The runtime trusts the header from loopback peers only — on a LAN team server attribute via the tools' `actor` argument instead."
+        },
+        "ibis.claims.personalMode": {
+          "type": "string",
+          "enum": [
+            "stub",
+            "db_only"
+          ],
+          "enumDescriptions": [
+            "Personal claims render as title-only stub files in `.ibis/claims/` (redacted, body stays in the runtime database) — the personal-mode default.",
+            "Personal claims never touch the repo tree: SurrealDB rows only (the team/server default)."
+          ],
+          "default": "stub",
+          "scope": "machine-overridable",
+          "order": 34,
+          "markdownDescription": "Personal-claims policy passed to the runtime as `IBIS_CLAIMS_PERSONAL_MODE` (F4 §B.7, claim-store addendum §4c). Forwarded for spawned children and daemons started with **Ibis Assistant: Start Daemon** when this setting is explicitly configured — there it overrides the runtime `config.json` choice; a daemon started elsewhere keeps its boot-time policy."
+        },
+        "ibis.memory.defaultKind": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "decision",
+            "fix",
+            "rule",
+            "constraint",
+            "gotcha",
+            "design",
+            "fact"
+          ],
+          "enumDescriptions": [
+            "Always show the kind quick pick in **Ibis Assistant: Remember**.",
+            "A choice the team should keep.",
+            "What resolved a failure.",
+            "A durable constraint or convention.",
+            "A hard boundary the project must respect.",
+            "A trap future agents should avoid.",
+            "A design rationale worth keeping.",
+            "A verifiable statement about the project."
+          ],
+          "default": "ask",
+          "scope": "resource",
+          "order": 40,
+          "markdownDescription": "Typed memory kind used by **Ibis Assistant: Remember**. `ask` keeps the interactive quick pick; any other value skips it and writes directly."
+        },
+        "ibis.memory.defaultVisibility": {
+          "type": "string",
+          "enum": [
+            "team",
+            "personal"
+          ],
+          "enumDescriptions": [
+            "Sharing-first default: any client that can reach the runtime sees it.",
+            "Visible only to the resolved owner actor."
+          ],
+          "default": "team",
+          "scope": "resource",
+          "order": 41,
+          "markdownDescription": "`visibility` passed to MCP `memory_add` by **Ibis Assistant: Remember**."
+        },
+        "ibis.memory.statusFilter": {
+          "type": "string",
+          "enum": [
+            "current",
+            "all"
+          ],
+          "enumDescriptions": [
+            "Only memories whose status is `current` (and not expired) — the clean-browse default.",
+            "Every status (`current`, `superseded`, `archived`, `stale`) — the curation browse where nothing is hidden."
+          ],
+          "default": "current",
+          "scope": "window",
+          "order": 43,
+          "markdownDescription": "Status filter for the Memory tree kind browse and search (`memory_list` / `memory_search`), the Workstreams view children, and the search results. Toggle it from the view title with **Ibis Assistant: Toggle Memory Status Filter**; both view titles show `all` when the unfiltered browse is active."
+        },
+        "ibis.workingState.useWorkspaceProject": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "order": 42,
+          "markdownDescription": "Send the first workspace folder name as `project_name` when **Ibis Assistant: Set working state** calls MCP `set_working_state`."
+        },
+        "ibis.operations.location": {
+          "type": "string",
+          "enum": [
+            "panel",
+            "editor"
+          ],
+          "enumDescriptions": [
+            "Open **Ibis Assistant: Open Operations** in the bottom panel (wide by default).",
+            "Open it as an editor tab instead."
+          ],
+          "default": "panel",
+          "scope": "window",
+          "order": 47,
+          "markdownDescription": "Where the **Operations** surface opens. The panel view is always available; this controls the **Open Operations** command and the **Open operations** link in the sidebar."
+        },
+        "ibis.activity.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "order": 48,
+          "markdownDescription": "Enable the live **Activity** view and the SSE/poll client. `false` falls back to the manual Memory refresh and a backend-only status bar."
+        },
+        "ibis.activity.pollIntervalSecs": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 60,
+          "scope": "window",
+          "order": 49,
+          "markdownDescription": "Polling interval used when the SSE stream is unavailable (and in `spawn` mode, where the runtime has no HTTP listener). The daemon/attach path uses SSE and does not poll."
+        },
+        "ibis.activity.showFinished": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "order": 50,
+          "markdownDescription": "Show completed actions in the Operations panel (the **Recent** filter). `false` keeps the panel focused on in-flight actions, discoveries and the review queue; the sidebar never lists Recent."
+        },
+        "ibis.activity.notify": {
+          "type": "string",
+          "enum": [
+            "off",
+            "failures",
+            "all"
+          ],
+          "enumDescriptions": [
+            "No notifications from the activity stream.",
+            "Notify only when an automatic action fails.",
+            "Notify on every new memory and finished action."
+          ],
+          "default": "failures",
+          "scope": "window",
+          "order": 54,
+          "markdownDescription": "Optional notifications for live activity events. The default is quiet: failures only, surfaced as a status bar warning; the Activity view is always updated."
+        },
+        "ibis.health.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "order": 52,
+          "markdownDescription": "Include the product-health severity in the single Ibis status bar item and poll the authenticated `/api/v1/health/report` endpoint derived from `#ibis.runtime.mcpUrl#`. Fail-open: an unreachable or unauthorized report leaves the item on the backend/activity signal. **Ibis Assistant: Health Report** remains available in spawn mode through MCP `system_status`."
+        },
+        "ibis.health.pollIntervalSecs": {
+          "type": "number",
+          "default": 60,
+          "minimum": 0,
+          "maximum": 3600,
+          "scope": "window",
+          "order": 53,
+          "markdownDescription": "Status bar health refresh interval in seconds (minimum effective interval 15 s; `0` disables polling while keeping the command). The poll reads the persisted snapshot, never a probe, and is skipped while the daemon is offline."
+        },
+        "ibis.debug.verboseLogging": {
+          "type": "boolean",
+          "default": false,
+          "scope": "window",
+          "order": 51,
+          "markdownDescription": "Log verbose activation and backend-resolution details to the Ibis Assistant output channel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "sync:ide-host": "node scripts/sync-ide-host.mjs",
+    "vscode:prepublish": "node scripts/sync-ide-host.mjs",
+    "package": "npx --yes @vscode/vsce package --no-dependencies",
+    "check": "node --check extension.js && node --check health.js && node --check activity-client.js && node --check activity-view.js && node --check operations-view.js && node --check runtime-view.js && node --check webview-html.js && node --check workspace-readiness.js && node --check memory-tree.js && node --check remember-selection.js && node --check capture-session.js && node --check workspace-repos.js && node --check media/activity.js && node --check activity-render.test.js",
+    "test": "node --test health.test.js activity-client.test.js activity-render.test.js"
+  },
+  "dependencies": {
+    "@ibis/ide-host": "file:../ide-host"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.144.0",
+    "@vscode/vsce": "4.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fatterdev/ibis-assistant.git",
+    "directory": "vscode-extension"
+  },
+  "homepage": "https://github.com/fatterdev/ibis-assistant#readme",
+  "bugs": {
+    "url": "https://github.com/fatterdev/ibis-assistant/issues"
+  },
+  "qna": "https://github.com/fatterdev/ibis-assistant/issues"
+}

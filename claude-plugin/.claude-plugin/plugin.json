@@ -1,0 +1,8 @@
+{
+  "name": "ibis",
+  "version": "0.1.0",
+  "description": "Ibis Assistant project memory: deterministic session capture and team truth for Claude Code.",
+  "author": {
+    "name": "Ibis Assistant"
+  }
+}

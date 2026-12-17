@@ -1,0 +1,1 @@
+{"memories":[{"action":"create","kind":"constraint","title":"Keep NSSM as the Windows service wrapper","content":"The Windows service must stay on NSSM; native SCM is unsupported and would break restart-on-crash.","confidence":0.9,"details":{"applies_to":["Windows service"]},"evidence":[{"kind":"file","ref":"C:\\devbin\\strix-service.log"}]}]}

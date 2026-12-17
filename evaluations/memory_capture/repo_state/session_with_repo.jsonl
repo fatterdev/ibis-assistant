@@ -1,0 +1,7 @@
+{"type":"session","session_id":"repo-fixture","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"From now on, never retry a write after a transaction conflict more than 3 times."}
+{"type":"assistant","text":"Understood; the retry predicate is widened."}
+{"type":"tool","name":"edit_file","input":{"path":"crates/ibis-db/src/exec.rs"},"output":{"ok":true}}
+{"type":"tool","name":"run_tests","input":{"command":"cargo test -p ibis-db"},"output":{"exit_code":0,"summary":"12 passed"}}
+{"type":"repo","state":{"available":true,"coverage":"git","root":"C:/devsrc/ibis","branch":"wq12-t11-signals-repo-state","head":"abc1234def5678","base_head":"0123456789abcdef","dirty":true,"files":[" M Cargo.toml"," M crates/ibis-search/src/memory/capture.rs","?? evaluations/memory_capture/repo_state/session_with_repo.jsonl"],"paths":["Cargo.toml","crates/ibis-search/src/memory/capture.rs","evaluations/memory_capture/repo_state/session_with_repo.jsonl"],"commits":["abc1234 feat(wq12): capture repo state"],"diff_stat":" Cargo.toml | 1 +\n crates/ibis-search/src/memory/capture.rs | 42 ++++++++++---\n 2 files changed, 30 insertions(+), 13 deletions(-)","truncated":false,"note":""}}
+{"type":"end","completed":true}

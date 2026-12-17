@@ -1,0 +1,27 @@
+2026-11-17T09:00:00.000Z INFO  orders-api  Starting orders-api version=1.5.0 commit=8b7e2f1 branch=release/1.5 env=prod
+2026-11-17T09:00:00.001Z INFO  orders-api  Build metadata version=1.5.0 commit=8b7e2f1 build_id=20261117.1 image_tag=orders-api:1.5.0
+2026-11-17T09:00:00.047Z INFO  orders-api  Loaded 43 routes from router table
+2026-11-17T09:00:00.092Z INFO  orders-api  PostgreSQL pool ready host=pg-prod-02 database=orders
+2026-11-17T09:00:00.130Z INFO  orders-api  Inventory client ready target=inventory-api.prod:9090
+2026-11-17T09:00:00.161Z INFO  orders-api  Feature flag new_order_pipeline=true
+2026-11-17T09:00:06.502Z INFO  orders-api  GET /v1/orders 200 10ms trace=tr-v2-2001
+2026-11-17T09:00:11.120Z INFO  orders-api  POST /v1/orders 201 29ms trace=tr-v2-2002 order_id=ord-5001
+2026-11-17T09:00:15.770Z WARN  orders-api  Inventory call retried attempt=2 sku=sku-33
+2026-11-17T09:00:19.201Z INFO  orders-api  GET /v1/orders/ord-5001 200 5ms trace=tr-v2-2003
+2026-11-17T09:00:24.408Z ERROR orders-api  Payment service returned 504 order_id=ord-5002 trace=tr-v2-2004
+2026-11-17T09:00:24.409Z ERROR orders-api  payments.PaymentError: upstream timeout after 1500ms
+2026-11-17T09:00:24.409Z ERROR orders-api  at orders/internal/payments/client.go:121
+2026-11-17T09:00:24.409Z ERROR orders-api  at orders/internal/orders/service.go:71
+2026-11-17T09:00:24.512Z INFO  orders-api  POST /v1/orders 502 1591ms trace=tr-v2-2004
+2026-11-17T09:00:33.001Z INFO  orders-api  POST /v1/orders 201 25ms trace=tr-v2-2005 order_id=ord-5003
+2026-11-17T09:00:40.219Z WARN  orders-api  Order state transition retried order_id=ord-5003 from=reserved to=confirmed
+2026-11-17T09:00:45.660Z INFO  orders-api  GET /v1/orders/ord-5003 200 4ms trace=tr-v2-2006
+2026-11-17T09:00:53.108Z ERROR orders-api  Reservation conflict order_id=ord-5004 sku=sku-08 trace=tr-v2-2007
+2026-11-17T09:00:53.109Z ERROR orders-api  inventory.ConflictError: version mismatch expected=2 actual=3
+2026-11-17T09:00:53.109Z ERROR orders-api  at orders/internal/inventory/client.go:92
+2026-11-17T09:00:53.480Z INFO  orders-api  POST /v1/orders 409 372ms trace=tr-v2-2007
+2026-11-17T09:01:02.815Z INFO  orders-api  GET /v1/orders 200 12ms trace=tr-v2-2008
+2026-11-17T09:01:09.330Z INFO  orders-api  Health check ok component=orders-api version=1.5.0
+2026-11-17T09:01:14.702Z INFO  orders-api  GET /v1/orders/ord-5001 200 3ms trace=tr-v2-2009
+2026-11-17T09:01:21.115Z INFO  orders-api  Graceful shutdown starting
+2026-11-17T09:01:21.288Z INFO  orders-api  Server stopped

@@ -1,0 +1,25 @@
+# WQ-10 T1.4 - optional TLS front for the shared SurrealDB.
+# Used by the `caddy` service in docker-compose.surrealdb.yml (profile "tls").
+#
+# `tls internal` issues a certificate from Caddy's local CA for the site
+# address (SURREAL_TLS_HOST, default localhost). Copy the root certificate to
+# every Ibis host and trust it there:
+#   docker compose -f docker-compose.surrealdb.yml exec caddy \
+#     cat /data/caddy/pki/authorities/local/root.crt > ibis-shared-ca.crt
+#
+# Clients then use wss://<SURREAL_TLS_HOST>:8443/rpc. For a public DNS name
+# with a real certificate, replace `tls internal` with that address and keep
+# automatic HTTPS enabled (the redirect listener stays disabled).
+
+{
+    # Keep automatic HTTPS for the site (it issues the local-CA leaf); only
+    # the HTTP->HTTPS redirect listener is disabled because the compose file
+    # publishes 8443, not 80/443.
+    auto_https disable_redirects
+    admin off
+}
+
+{$SURREAL_TLS_HOST:localhost}:8443 {
+    tls internal
+    reverse_proxy surrealdb:8000
+}

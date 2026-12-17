@@ -1,0 +1,5 @@
+{"type":"session","session_id":"c06_gotcha_reproducible","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"SurrealDB 4.0 reports transaction conflicts as \"The query was not executed due to a failed transaction\"; the retry predicate must match that string too."}
+{"type":"assistant","text":"Confirmed; the old predicate only matched \"transaction conflict\", so 4.0 conflicts escaped the retry."}
+{"type":"tool","name":"run_tests","input":{"command":"cargo test -p ibis-db retry"},"output":{"exit_code":0,"summary":"12 passed"}}
+{"type":"end","completed":true}

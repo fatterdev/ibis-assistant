@@ -1,0 +1,20 @@
+[package]
+name = "ibis-wizard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+ibis-core.workspace = true
+ibis-settings.workspace = true
+# S7 onboarding: the optional agent login step drives the S4 registry directly.
+ibis-agents.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

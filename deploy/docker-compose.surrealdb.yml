@@ -1,0 +1,76 @@
+# Shared SurrealDB 4.0.0 for a multi-client Ibis topology (WQ-10 T1.4).
+#
+# Runbook: docs/shared_topology.md. From deploy/:
+#   cp .env.example .env      # set SURREAL_PASS (required, no default)
+#   docker compose -f docker-compose.surrealdb.yml up -d
+#
+# Optional TLS front (Caddy, local CA -> wss://host:8443/rpc):
+#   docker compose -f docker-compose.surrealdb.yml --profile tls up -d
+#
+# The database port is bound to loopback by default. Publish it on a LAN
+# interface only behind the TLS profile (SURREAL_BIND=0.0.0.0) or a firewall.
+name: ibis-shared
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v4.0.0
+    container_name: ibis-shared-db
+    restart: unless-stopped
+    # Credentials ride environment variables, never the command line:
+    # `docker inspect` shows the command, not the process environment.
+    environment:
+      SURREAL_USER: ${SURREAL_USER:-root}
+      SURREAL_PASS: ${SURREAL_PASS:?set SURREAL_PASS in deploy/.env}
+      SURREAL_BIND: 0.0.0.0:8000
+      SURREAL_LOG: ${SURREAL_LOG:-info}
+    # `surrealkv://` is the same datastore format the embedded sidecar uses;
+    # /data is the named volume below.
+    command: ["start", "surrealkv:///data/ibis.db"]
+    ports:
+      - "${SURREAL_BIND:-127.0.0.1}:${SURREAL_PORT:-8000}:8000"
+    volumes:
+      - ibis-shared-db:/data
+    healthcheck:
+      # The 4.0 image is distroless (no /bin/sh): use the exec form. `is-ready`
+      # speaks the HTTP endpoint, not the WebSocket one.
+      test: ["CMD", "/surreal", "is-ready", "--endpoint", "http://127.0.0.1:8000"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - ibis-shared
+
+  # Optional TLS terminator. WebSocket upgrades pass through Caddy's
+  # reverse_proxy; clients use `wss://<host>:8443/rpc` and trust the local CA
+  # (`docker compose exec caddy cat /data/caddy/pki/authorities/local/root.crt`).
+  caddy:
+    image: caddy:2
+    container_name: ibis-shared-db-tls
+    profiles: ["tls"]
+    restart: unless-stopped
+    depends_on:
+      surrealdb:
+        condition: service_healthy
+    environment:
+      # Certificate SAN / site address used by Caddyfile.surrealdb.
+      SURREAL_TLS_HOST: ${SURREAL_TLS_HOST:-localhost}
+    ports:
+      - "${SURREAL_TLS_BIND:-127.0.0.1}:${SURREAL_TLS_PORT:-8443}:8443"
+    volumes:
+      - ./Caddyfile.surrealdb:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - ibis-shared
+
+volumes:
+  ibis-shared-db:
+  caddy-data:
+  caddy-config:
+
+networks:
+  # Shared with deploy/docker-compose.yml so the team server resolves
+  # `surrealdb:8000` on the same bridge network.
+  ibis-shared:
+    name: ibis-shared

@@ -1,0 +1,5 @@
+{"type":"session","session_id":"repo-non-git","harness":"synthetic","project":"notes"}
+{"type":"user","text":"Remember that this workspace is not a git repository; keep the transcript-only note."}
+{"type":"assistant","text":"Recorded with reduced coverage."}
+{"type":"repo","state":{"available":false,"coverage":"transcript_only","note":"not a git repository; transcript-only signals (reduced coverage)"}}
+{"type":"end","completed":true}

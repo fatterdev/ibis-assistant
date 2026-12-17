@@ -1,0 +1,5 @@
+{"type":"session","session_id":"c05_constraint_platform","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"The Windows service wrapper must stay NSSM; native SCM is not supported on this build and switching would break restart-on-crash."}
+{"type":"assistant","text":"Understood: NSSM remains the only supported wrapper for this build."}
+{"type":"tool","name":"edit_file","input":{"path":"C:\\devbin\\strix-service.log"}}
+{"type":"end","completed":true}

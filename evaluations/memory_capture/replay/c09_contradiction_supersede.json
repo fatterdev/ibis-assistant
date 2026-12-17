@@ -1,0 +1,1 @@
+{"memories":[{"action":"supersede","kind":"decision","title":"Use SurrealDB for the team store","content":"The team server store moves from Postgres to SurrealDB; the Postgres decision is obsolete.","confidence":0.9,"supersedes":"memory:mem_pg","details":{"scope":"team store"},"evidence":[{"kind":"file","ref":"docs/team_server.md"}]}]}

@@ -1,0 +1,30 @@
+[package]
+name = "ibis-agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Agent backend adapters for the six rust-code-agent-sdks CLIs (WQ-8, S4)."
+
+[dependencies]
+# WQ-8 D1: the six agent SDKs are default-on, with no cargo feature-off switch.
+claude-codes = { version = "2.1", default-features = false, features = ["async-client", "auth"] }
+codex-codes = { version = "0.167", default-features = false, features = ["async-client"] }
+opencode-codes = { version = "1.19", default-features = false, features = ["async-client", "server"] }
+muse-codes = { version = "1.4", default-features = false, features = ["async-client"] }
+antigravity-codes = { version = "0.1", default-features = false, features = ["async-client"] }
+pi-codes = { version = "1.5", default-features = false, features = ["async-client"] }
+
+async-trait.workspace = true
+# WQ-8 S5: the reasoning adapters implement `ibis_ai::AIProvider`.
+ibis-ai.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+which = "8"
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,1 @@
+{"memories":[{"action":"merge","kind":"rule","title":"Never retry a write more than 3 times","content":"Stop retrying after 3 transaction conflicts and surface the conflict.","confidence":0.9,"merge_with":"memory:mem_retry","details":{"enforcement":"retry policy"},"evidence":[{"kind":"file","ref":"crates/ibis-db/src/exec.rs"}]}]}

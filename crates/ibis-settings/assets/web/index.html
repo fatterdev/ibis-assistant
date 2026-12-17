@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ibis Assistant Settings</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <h1>Ibis Assistant</h1>
+      <p class="lead">Providers, agents, embeddings, and routing defaults. Secrets stay on this machine and are never shown again after saving.</p>
+    </header>
+
+    <section id="onboarding" class="banner" hidden>
+      <h2>First run</h2>
+      <p id="onboarding-text"></p>
+      <div class="actions">
+        <button id="onboarding-open" class="primary" type="button">Open guided onboarding</button>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Settings sections">
+      <button class="tab active" type="button" data-screen="overview">Overview</button>
+      <button class="tab" type="button" data-screen="onboarding-flow">Onboarding</button>
+      <button class="tab" type="button" data-screen="providers">Providers</button>
+      <button class="tab" type="button" data-screen="agents">Agents</button>
+      <button class="tab" type="button" data-screen="embeddings">Embeddings</button>
+      <button class="tab" type="button" data-screen="defaults">Defaults</button>
+      <button class="tab" type="button" data-screen="projects">Projects</button>
+      <button class="tab" type="button" data-screen="migration">Migration</button>
+      <button class="tab" type="button" data-screen="diagnostics">Diagnostics</button>
+      <button class="tab" type="button" data-screen="approvals">Approvals</button>
+      <button class="tab" type="button" data-screen="runtime-section">Runtime</button>
+      <button class="tab" type="button" data-screen="logs-section">Logs</button>
+      <button class="tab" type="button" data-screen="memory-section">Memory</button>
+      <button class="tab" type="button" data-screen="health-section">Health</button>
+    </nav>
+
+    <section id="overview" class="screen active">
+      <h2>Overview</h2>
+      <pre id="probe">Loading…</pre>
+      <div id="overview-summary" class="summary-grid"></div>
+    </section>
+
+    <section id="onboarding-flow" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>First-run onboarding</h2>
+          <p class="hint">A guided path from detection to a working provider: pick a preset, sign in to an agent (optional), choose the embedding path, then apply. Every step writes through the same validated settings engine as the other screens; no JSON editing.</p>
+        </div>
+        <button id="onboarding-refresh" class="secondary" type="button">Refresh detection</button>
+      </div>
+
+      <ol class="onboarding-steps">
+        <li class="onboarding-step">
+          <h3>1. Detection</h3>
+          <div id="onboarding-detection" class="detection-grid">Loading…</div>
+        </li>
+
+        <li class="onboarding-step">
+          <h3>2. Preset</h3>
+          <p class="hint">Presets only reorder and enable endpoints that are configured (or that the preset creates); they never invent credentials.</p>
+          <div class="preset-row" id="onboarding-preset-row">
+            <button class="secondary" type="button" data-onboarding-preset="local-first">Local first</button>
+            <button class="secondary" type="button" data-onboarding-preset="free-first">Free first</button>
+            <button class="secondary" type="button" data-onboarding-preset="subscription-first">Subscription first</button>
+            <button class="secondary" type="button" data-onboarding-preset="byok">Bring your own keys</button>
+            <button class="secondary" type="button" data-onboarding-preset="custom">Custom</button>
+          </div>
+          <p id="onboarding-preset-status" class="hint" role="status"></p>
+        </li>
+
+        <li class="onboarding-step">
+          <h3>3. Agent login (optional)</h3>
+          <p class="hint">Subscriptions and free tiers authenticate through the vendor CLI. Login is optional: skip it and sign in later from the Agents screen.</p>
+          <div class="grid">
+            <label>Agent
+              <select id="onboarding-agent"></select>
+            </label>
+          </div>
+          <div class="actions">
+            <button id="onboarding-login-start" class="secondary" type="button">Start login</button>
+            <button id="onboarding-login-skip" class="secondary" type="button">Skip for now</button>
+          </div>
+          <div id="onboarding-login-box" class="login-box"></div>
+        </li>
+
+        <li class="onboarding-step">
+          <h3>4. Embeddings</h3>
+          <p class="hint">The embedding dimension is a lifetime choice: changing it later requires re-embedding the store or restoring the previous dimension.</p>
+          <div class="grid">
+            <label>Embedding path
+              <select id="onboarding-embedding-mode">
+                <option value="keep">Keep current</option>
+                <option value="ollama">Ollama on this PC (local endpoint)</option>
+                <option value="endpoint">Registered embedding endpoint</option>
+              </select>
+            </label>
+            <label id="onboarding-embedding-endpoint-label" hidden>Endpoint
+              <select id="onboarding-embedding-endpoint"></select>
+            </label>
+            <label>Model
+              <input id="onboarding-embedding-model" type="text" placeholder="nomic-embed-text" />
+            </label>
+            <label>Dimensions
+              <input id="onboarding-embedding-dimensions" type="number" min="1" placeholder="768" />
+            </label>
+          </div>
+          <p id="onboarding-embedding-warning" class="warning" hidden></p>
+        </li>
+
+        <li class="onboarding-step">
+          <h3>5. Apply</h3>
+          <pre id="onboarding-summary">Choose a preset, an embedding path, or both.</pre>
+          <div class="actions">
+            <button id="onboarding-apply" class="primary" type="button">Apply onboarding</button>
+          </div>
+          <p id="onboarding-apply-status" class="hint" role="status"></p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="providers" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Providers</h2>
+          <p class="hint">Named HTTP endpoints for chat and embeddings. Keys are write-only: the API only ever returns a mask.</p>
+        </div>
+        <button id="endpoint-new" class="primary" type="button">Add provider</button>
+      </div>
+      <div id="endpoint-list" class="card-list"></div>
+
+      <form id="endpoint-form" class="editor" hidden>
+        <h3 id="endpoint-form-title">New provider</h3>
+        <div class="grid">
+          <label>Name
+            <input id="endpoint-name" type="text" required pattern="[A-Za-z0-9._-]{1,64}" placeholder="together" />
+          </label>
+          <label>Kind
+            <select id="endpoint-kind">
+              <option value="openai_chat">OpenAI chat</option>
+              <option value="openai_embed">OpenAI embeddings</option>
+              <option value="anthropic_messages">Anthropic messages</option>
+              <option value="gemini">Gemini</option>
+              <option value="ollama">Ollama</option>
+              <option value="claude_code">Claude Code (agent)</option>
+              <option value="codex">Codex (agent)</option>
+              <option value="opencode">opencode (agent)</option>
+              <option value="muse">Muse (agent)</option>
+              <option value="antigravity">Antigravity (agent)</option>
+              <option value="pi">pi (agent)</option>
+            </select>
+          </label>
+          <label>Base URL
+            <input id="endpoint-base-url" type="text" placeholder="https://api.example.com/v1" />
+          </label>
+          <label>Auth
+            <select id="endpoint-auth">
+              <option value="">Kind default</option>
+              <option value="none">none</option>
+              <option value="bearer">bearer</option>
+              <option value="header">header</option>
+              <option value="query">query</option>
+            </select>
+          </label>
+          <label>Auth header/query name
+            <input id="endpoint-auth-name" type="text" placeholder="x-api-key / key" />
+          </label>
+          <label>API key (write-only)
+            <input id="endpoint-api-key" type="password" autocomplete="off" placeholder="Leave blank to keep the current key" />
+          </label>
+          <label>API key environment variable
+            <input id="endpoint-api-key-env" type="text" placeholder="TOGETHER_API_KEY" />
+          </label>
+          <label>Chat model
+            <input id="endpoint-model-chat" type="text" list="endpoint-model-options" placeholder="deepseek-ai/DeepSeek-V4.1-Flash" />
+          </label>
+          <label>Embedding model
+            <input id="endpoint-model-embed" type="text" list="endpoint-model-options" placeholder="text-embedding-3-small" />
+          </label>
+          <datalist id="endpoint-model-options"></datalist>
+          <label>Dimensions (embeddings)
+            <input id="endpoint-dimensions" type="number" min="1" placeholder="768" />
+          </label>
+          <label>Cost
+            <select id="endpoint-cost">
+              <option value="">Default (paid)</option>
+              <option value="free">free</option>
+              <option value="subscription">subscription</option>
+              <option value="paid">paid</option>
+            </select>
+          </label>
+          <label>Origin
+            <select id="endpoint-origin">
+              <option value="">Default (from URL)</option>
+              <option value="local">local</option>
+              <option value="cloud">cloud</option>
+            </select>
+          </label>
+          <label>USD per Mtok in
+            <input id="endpoint-usd-in" type="number" step="0.0001" min="0" />
+          </label>
+          <label>USD per Mtok out
+            <input id="endpoint-usd-out" type="number" step="0.0001" min="0" />
+          </label>
+          <label>Agent backend
+            <input id="endpoint-backend" type="text" placeholder="claude, codex, opencode, muse, antigravity, pi" />
+          </label>
+          <label>Extra headers (Name: value, one per line)
+            <textarea id="endpoint-headers" rows="2" placeholder="X-Title: ibis"></textarea>
+          </label>
+        </div>
+        <p id="endpoint-form-status" class="hint" role="status"></p>
+        <div class="actions">
+          <button id="endpoint-save" class="primary" type="submit">Save provider</button>
+          <button id="endpoint-load-models" class="secondary" type="button">Load models</button>
+          <button id="endpoint-cancel" class="secondary" type="button">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="agents" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Agents</h2>
+          <p class="hint">Vendor CLIs: detection/version drift, auth status, login flows, models, permissions and usage. Enable a backend before selecting its agent endpoint for reasoning or delegation.</p>
+        </div>
+        <button id="agents-refresh" class="secondary" type="button">Refresh detection</button>
+      </div>
+      <div id="agent-list" class="card-list"></div>
+    </section>
+
+    <section id="embeddings" class="screen">
+      <h2>Embeddings</h2>
+      <p class="hint">Any endpoint with the embed capability. The dimension is a lifetime choice: changing it requires re-embedding the store or restoring the previous dimension.</p>
+      <div class="grid">
+        <label>Endpoint
+          <select id="embedding-endpoint"></select>
+        </label>
+        <label>Model
+          <input id="embedding-model" type="text" placeholder="nomic-embed-text" />
+        </label>
+        <label>Dimensions
+          <input id="embedding-dimensions" type="number" min="1" />
+        </label>
+        <label>Store dimension
+          <input id="embedding-store-dimension" type="text" readonly />
+        </label>
+      </div>
+      <fieldset class="legacy-block">
+        <legend>Legacy embedding provider</legend>
+        <p class="hint">Used only when <strong>Endpoint</strong> is empty (the registry endpoint above takes precedence). These are the legacy <code>ai.embedding.provider|url|auto_start|auto_update</code> fields the CLI wizard and existing configs use.</p>
+        <div class="grid">
+          <label>Provider
+            <input id="embedding-provider" type="text" list="embedding-provider-options" placeholder="ollama or gemini" />
+          </label>
+          <label>URL
+            <input id="embedding-url" type="text" placeholder="http://127.0.0.1:11434" />
+          </label>
+          <label class="inline"><input id="embedding-auto-start" type="checkbox" /> auto-start the local server</label>
+          <label class="inline"><input id="embedding-auto-update" type="checkbox" /> auto-update models</label>
+        </div>
+        <datalist id="embedding-provider-options">
+          <option value="ollama"></option>
+          <option value="gemini"></option>
+        </datalist>
+      </fieldset>
+      <fieldset class="legacy-block">
+        <legend>Gemini multi-key pool</legend>
+        <p class="hint">One row per key with its rate limits. Keys are write-only: the API only returns a mask. Leave a stored row's key blank to keep it; remove a row to drop the key. Editing a stored row's owner requires re-entering its key.</p>
+        <div id="gemini-key-rows" class="key-rows"></div>
+        <div class="actions">
+          <button id="gemini-key-add" class="secondary" type="button">Add key row</button>
+        </div>
+      </fieldset>
+      <p id="embedding-warning" class="warning"></p>
+      <div class="actions">
+        <button id="embedding-save" class="primary" type="button">Save embeddings</button>
+        <button id="embedding-test" class="secondary" type="button">Test endpoint</button>
+      </div>
+      <p id="embedding-status" class="hint" role="status"></p>
+    </section>
+
+    <section id="defaults" class="screen">
+      <h2>Defaults</h2>
+      <p class="hint">The reasoning provider and the explicit fallback order. Presets create or enable the endpoints they name and reorder the configured ones; they never invent credentials.</p>
+      <div class="preset-row" id="preset-row">
+        <button class="secondary" type="button" data-preset="local-first">Local first</button>
+        <button class="secondary" type="button" data-preset="free-first">Free first</button>
+        <button class="secondary" type="button" data-preset="subscription-first">Subscription first</button>
+        <button class="secondary" type="button" data-preset="byok">Bring your own keys</button>
+        <button class="secondary" type="button" data-preset="custom">Custom</button>
+      </div>
+      <div class="grid">
+        <label>Reasoning provider
+          <select id="default-provider"></select>
+        </label>
+        <label>Fallback order (one endpoint name per line)
+          <textarea id="fallback-order" rows="3" placeholder="opencode-free&#10;claude-code&#10;together"></textarea>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="defaults-save" class="primary" type="button">Save defaults</button>
+      </div>
+      <p id="defaults-status" class="hint" role="status"></p>
+
+      <details class="legacy">
+        <summary>Legacy AI mode, keys and local models</summary>
+        <p class="hint">Compatibility surface. New configurations should use Providers and Defaults above; legacy fields stay readable forever.</p>
+        <div class="legacy-grid">
+          <section>
+            <h3>AI mode</h3>
+            <label><input type="radio" name="ai_mode" value="hybrid" checked /> Hybrid (recommended)</label>
+            <label><input type="radio" name="ai_mode" value="ollama" /> Local only</label>
+            <label><input type="radio" name="ai_mode" value="gemini" /> Cloud Gemini</label>
+            <label><input type="radio" name="ai_mode" value="openai_compat" /> Cloud OpenAI-compatible</label>
+            <label><input type="radio" name="ai_mode" value="claude" /> Cloud Claude</label>
+            <label><input type="radio" name="ai_mode" value="none" /> Context only</label>
+          </section>
+          <section>
+            <h3>Cloud keys</h3>
+            <p class="hint">Leave blank to keep existing.</p>
+            <label>Gemini <input id="gemini_key" type="password" autocomplete="off" /></label>
+            <label>OpenAI-compatible <input id="openai_key" type="password" autocomplete="off" /></label>
+            <label>OpenAI base URL <input id="openai_base" type="text" placeholder="https://api.openai.com/v1" /></label>
+            <label>Claude <input id="claude_key" type="password" autocomplete="off" /></label>
+          </section>
+          <section>
+            <h3>Local models</h3>
+            <label><input type="radio" name="local_model" value="auto" checked /> Automatic for this PC</label>
+            <label><input type="radio" name="local_model" value="granite4.1:3b" /> Always smallest (granite4.1:3b)</label>
+            <label><input type="checkbox" id="use_cloud_when_no_gpu" checked /> On CPU-only PCs, use the cloud for hard questions</label>
+            <label><input type="checkbox" id="use_ide_provided_models" /> Use IDE-provided models when available</label>
+          </section>
+          <section>
+            <h3>Paths</h3>
+            <label>Discovery root <input id="discovery_root" type="text" /></label>
+            <label>Logs root <input id="logs_root" type="text" /></label>
+          </section>
+        </div>
+        <div class="actions">
+          <button id="save" class="primary" type="button">Save legacy settings</button>
+        </div>
+        <p id="status" role="status"></p>
+      </details>
+    </section>
+
+    <section id="projects" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Projects</h2>
+          <p class="hint">Repositories Ibis indexes and binds memory to. The working repo path is the live tree the daemon reads; the key pins the repo identity when the remote is missing or renamed. Hooks resolve a capture from this path, so fixing a path here is enough — no extra environment variable.</p>
+        </div>
+        <button id="projects-refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <p id="projects-status-message" class="hint" role="status"></p>
+      <div id="projects-list" class="card-list"></div>
+      <div class="actions">
+        <button id="projects-add" class="secondary" type="button">Add project</button>
+        <button id="projects-save" class="primary" type="button">Save projects</button>
+      </div>
+    </section>
+
+    <section id="migration" class="screen">
+      <h2>Migration</h2>
+      <div id="migration-banner" class="banner" hidden>
+        <p>Legacy cloud/embedding configuration detected. Preview the registry it maps to, then migrate with one click. Legacy fields stay readable afterwards.</p>
+      </div>
+      <pre id="migration-preview">Loading…</pre>
+      <div class="actions">
+        <button id="migration-apply" class="primary" type="button">Migrate legacy configuration</button>
+      </div>
+      <p id="migration-status" class="hint" role="status"></p>
+    </section>
+
+    <section id="diagnostics" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Diagnostics</h2>
+          <p class="hint">Actionable configuration problems: missing credentials, capability mismatches, unknown fallback entries, dimension drift.</p>
+        </div>
+        <button id="diagnostics-refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <ul id="diagnostics-list" class="diagnostics"></ul>
+      <div class="actions">
+        <button id="diagnostics-test-all" class="secondary" type="button">Test all endpoints</button>
+      </div>
+      <ul id="diagnostics-results" class="diagnostics"></ul>
+    </section>
+
+    <section id="approvals" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Approvals</h2>
+          <p class="hint">Delegated agent runs with the <code>ask</code> policy park each turn here before the agent is allowed to act. The queue is served by this settings listener and is loopback-only; a request that is not answered before its deadline is denied automatically.</p>
+        </div>
+        <button id="approvals-refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <p id="approvals-loopback" class="hint">Loopback-only: requests are visible and answerable from this machine only.</p>
+      <p id="approvals-status" class="hint" role="status"></p>
+      <ul id="approvals-list" class="approvals"></ul>
+      <div id="approvals-empty" class="placeholder">No pending approval requests.</div>
+    </section>
+
+    <section id="runtime-section" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Runtime topology</h2>
+          <p class="hint">Read-only view of this process, its duties, the runtime leases and the registered peers. Role or lease changes require a restart; nothing on this screen writes.</p>
+        </div>
+        <button id="runtime-refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <p id="runtime-status-message" class="hint" role="status"></p>
+      <div id="runtime-summary" class="summary-grid"></div>
+      <h3>Leases</h3>
+      <div id="runtime-leases" class="card-list"></div>
+      <h3>Peers</h3>
+      <div id="runtime-peers" class="card-list"></div>
+      <div id="runtime-warnings" class="hint"></div>
+    </section>
+
+    <section id="logs-section" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Log sources</h2>
+          <p class="hint">Review the project/version mapping inferred for each log source. Analysis never waits for a confirmation; this screen only annotates the mapping and never shows log content.</p>
+        </div>
+        <button id="logs-refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <p id="logs-status-message" class="hint" role="status"></p>
+      <div id="logs-counts" class="summary-grid"></div>
+      <div class="grid">
+        <label>State
+          <select id="logs-state">
+            <option value="all">all</option>
+            <option value="review">review</option>
+            <option value="auto">auto</option>
+            <option value="manual">manual</option>
+            <option value="stale">stale</option>
+          </select>
+        </label>
+        <label>Project <input id="logs-project" type="text" placeholder="acme" /></label>
+      </div>
+      <div class="actions">
+        <button id="logs-load" class="secondary" type="button">Load</button>
+        <button id="logs-bulk-confirm" class="secondary" type="button">Confirm high-confidence</button>
+      </div>
+      <div id="logs-list" class="card-list"></div>
+      <div id="logs-detail"></div>
+    </section>
+
+    <section id="memory-section" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Memory</h2>
+          <p class="hint">Browse learned rules, decisions, observations, and working context.</p>
+        </div>
+        <button id="memory-export" class="secondary" type="button">Export JSON</button>
+      </div>
+      <label><input type="checkbox" id="memory_projection_enabled" /> Also write memories to .ibis/memory/*.md in the repo (SurrealDB stays the source of truth; default off)</label>
+      <div class="memory-filters">
+        <label>Personal claims in .ibis/claims/
+          <select id="memory_git_store_personal_claims">
+            <option value="">Auto (db_only on server, stub in personal mode)</option>
+            <option value="db_only">db_only — never touch the repo</option>
+            <option value="stub">stub — commit title/kind only, body stays in DB</option>
+            <option value="in_repo">in_repo — full claim in repo (repo access becomes the visibility boundary; leak risk with remotes)</option>
+          </select>
+        </label>
+      </div>
+      <div class="memory-filters">
+        <label>Kind
+          <select id="memory-kind">
+            <option value="">All kinds</option>
+            <option value="rule">Rule</option>
+            <option value="decision">Decision</option>
+            <option value="reasoning">Reasoning</option>
+            <option value="observation">Observation</option>
+            <option value="working_state">Working state</option>
+            <option value="failure">Failure</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="memory-status">
+            <option value="">All statuses</option>
+            <option value="current">Current</option>
+            <option value="stale">Stale</option>
+            <option value="superseded">Superseded</option>
+            <option value="archived">Archived</option>
+          </select>
+        </label>
+        <label>Visibility
+          <select id="memory-visibility">
+            <option value="">Team + mine</option>
+            <option value="team">Team</option>
+            <option value="personal">Personal</option>
+          </select>
+        </label>
+        <button id="memory-refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <p id="memory-status-message" class="hint" role="status">Loading memories…</p>
+      <div id="memory-list" class="memory-list"></div>
+    </section>
+
+    <section id="health-section" class="screen">
+      <div class="section-heading">
+        <div>
+          <h2>Product health</h2>
+          <p class="hint">Read-only view of the latest persisted health snapshot and advice. Accept/Dismiss/Apply are the only writes; Apply records the manual audit and never executes the action (the collector's <code>auto_safe</code> executor owns execution). The trend is a bounded <code>metric_sample</code> series with no raw content.</p>
+        </div>
+        <div class="actions">
+          <button id="health-refresh" class="secondary" type="button">Refresh</button>
+          <button id="health-probe" class="primary" type="button">Run probe now</button>
+        </div>
+      </div>
+      <p id="health-status-message" class="hint" role="status">Loading health…</p>
+      <div id="health-disabled" class="warning" hidden></div>
+      <div id="health-status-card" class="health-status-card"></div>
+      <div id="health-summary" class="summary-grid"></div>
+      <div class="health-trend-heading">
+        <h3>Trend</h3>
+        <label>Metric
+          <select id="health-metric">
+            <option value="memory.current.count">memory.current.count</option>
+            <option value="memory.pending_review.count">memory.pending_review.count</option>
+            <option value="storage.db.bytes">storage.db.bytes</option>
+            <option value="runtime.db.latency_ms">runtime.db.latency_ms</option>
+            <option value="usage.tool_calls.count">usage.tool_calls.count</option>
+            <option value="ai.errors.ratio">ai.errors.ratio</option>
+          </select>
+        </label>
+      </div>
+      <div id="health-trend" class="sparkline" aria-label="Health metric trend"></div>
+      <h3>Advice</h3>
+      <div id="health-advice-list" class="card-list"></div>
+      <div id="health-advice-empty" class="placeholder" hidden>No open advice.</div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

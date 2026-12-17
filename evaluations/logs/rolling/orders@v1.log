@@ -1,0 +1,26 @@
+2026-11-16T09:00:00.000Z INFO  orders-api  Starting orders-api version=1.4.2 commit=4c1d9ab branch=release/1.4 env=prod
+2026-11-16T09:00:00.001Z INFO  orders-api  Build metadata version=1.4.2 commit=4c1d9ab build_id=20261116.1 image_tag=orders-api:1.4.2
+2026-11-16T09:00:00.045Z INFO  orders-api  Loaded 40 routes from router table
+2026-11-16T09:00:00.090Z INFO  orders-api  PostgreSQL pool ready host=pg-prod-02 database=orders
+2026-11-16T09:00:00.128Z INFO  orders-api  Inventory client ready target=inventory-api.prod:9090
+2026-11-16T09:00:06.220Z INFO  orders-api  GET /v1/orders 200 11ms trace=tr-v1-1001
+2026-11-16T09:00:10.804Z INFO  orders-api  POST /v1/orders 201 33ms trace=tr-v1-1002 order_id=ord-4001
+2026-11-16T09:00:15.117Z WARN  orders-api  Inventory call retried attempt=2 sku=sku-12
+2026-11-16T09:00:18.550Z INFO  orders-api  GET /v1/orders/ord-4001 200 6ms trace=tr-v1-1003
+2026-11-16T09:00:23.903Z ERROR orders-api  Payment service returned 504 order_id=ord-4002 trace=tr-v1-1004
+2026-11-16T09:00:23.904Z ERROR orders-api  payments.PaymentError: upstream timeout after 1500ms
+2026-11-16T09:00:23.904Z ERROR orders-api  at orders/internal/payments/client.go:117
+2026-11-16T09:00:23.904Z ERROR orders-api  at orders/internal/orders/service.go:64
+2026-11-16T09:00:24.010Z INFO  orders-api  POST /v1/orders 502 1602ms trace=tr-v1-1004
+2026-11-16T09:00:32.445Z INFO  orders-api  POST /v1/orders 201 27ms trace=tr-v1-1005 order_id=ord-4003
+2026-11-16T09:00:39.760Z WARN  orders-api  Order state transition retried order_id=ord-4003 from=reserved to=confirmed
+2026-11-16T09:00:45.118Z INFO  orders-api  GET /v1/orders/ord-4003 200 5ms trace=tr-v1-1006
+2026-11-16T09:00:52.603Z ERROR orders-api  Reservation conflict order_id=ord-4004 sku=sku-21 trace=tr-v1-1007
+2026-11-16T09:00:52.604Z ERROR orders-api  inventory.ConflictError: version mismatch expected=4 actual=6
+2026-11-16T09:00:52.604Z ERROR orders-api  at orders/internal/inventory/client.go:88
+2026-11-16T09:00:53.011Z INFO  orders-api  POST /v1/orders 409 407ms trace=tr-v1-1007
+2026-11-16T09:01:03.330Z INFO  orders-api  GET /v1/orders 200 13ms trace=tr-v1-1008
+2026-11-16T09:01:10.777Z INFO  orders-api  Health check ok component=orders-api version=1.4.2
+2026-11-16T09:01:16.214Z INFO  orders-api  GET /v1/orders/ord-4001 200 4ms trace=tr-v1-1009
+2026-11-16T09:01:23.680Z INFO  orders-api  Graceful shutdown starting
+2026-11-16T09:01:23.844Z INFO  orders-api  Server stopped

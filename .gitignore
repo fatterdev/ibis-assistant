@@ -1,0 +1,36 @@
+/target
+/dist
+/config.json
+/config/ticketing_config.json
+testrun/
+rules_quarantine/
+node_modules/
+.env
+.env.local
+*.log
+# WQ-11 audit fixtures are committed evidence, not runtime logs.
+!evaluations/logs/**/*.log
+*.vsix
+evaluations/scope/.state/
+.ruff_cache/
+artifacts/
+surreal
+surreal.exe
+sg
+sg.exe
+ollama*.exe
+OllamaSetup.exe
+vscode-extension/vendor/
+
+# Local-only agent instructions and IDE / smoke state (never commit)
+AGENTS.md
+.cursor/
+.vscode/
+.mcp.json
+.r2-smoke-data/
+.r7-pretest/
+vscode-extension/LICENSE
+surreal4.exe
+
+# Local runtime identity (per machine/workspace) - never commit it
+.ibis/identity.json

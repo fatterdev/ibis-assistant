@@ -1,0 +1,25 @@
+2026-11-16T10:00:00.003Z INFO  billing-api  Starting billing-api build_commit=9f2c1ab env=staging
+2026-11-16T10:00:00.051Z INFO  billing-api  Loaded 18 routes from router table
+2026-11-16T10:00:00.097Z INFO  billing-api  PostgreSQL pool ready host=pg-staging-01 database=monorepo
+2026-11-16T10:00:00.130Z INFO  billing-api  Payment provider client ready provider=pay-staging
+2026-11-16T10:00:04.880Z INFO  billing-api  GET /v1/invoices 200 10ms trace=tr-2001
+2026-11-16T10:00:08.442Z INFO  billing-api  POST /v1/invoices 201 24ms trace=tr-2002 invoice_id=inv-3001
+2026-11-16T10:00:13.909Z INFO  billing-api  POST /v1/invoices/inv-3001/charge 202 51ms trace=tr-2003
+2026-11-16T10:00:18.220Z WARN  billing-api  Provider callback delayed invoice_id=inv-3001 elapsed=4100ms
+2026-11-16T10:00:25.671Z ERROR billing-api  Charge failed invoice_id=inv-3002 provider=pay-staging status=502 trace=tr-2004
+2026-11-16T10:00:25.672Z ERROR billing-api  billing.ProviderError: bad gateway from payment provider
+2026-11-16T10:00:25.672Z ERROR billing-api  at billing/internal/provider/client.go:133
+2026-11-16T10:00:25.672Z ERROR billing-api  at billing/internal/invoice/service.go:91
+2026-11-16T10:00:25.980Z INFO  billing-api  POST /v1/invoices/inv-3002/charge 502 309ms trace=tr-2004
+2026-11-16T10:00:33.115Z INFO  billing-api  POST /v1/invoices 201 21ms trace=tr-2005 invoice_id=inv-3003
+2026-11-16T10:00:39.540Z INFO  billing-api  POST /v1/invoices/inv-3003/charge 202 47ms trace=tr-2006
+2026-11-16T10:00:46.882Z WARN  billing-api  Duplicate callback ignored invoice_id=inv-3003 callback_id=cb-77
+2026-11-16T10:00:52.301Z INFO  billing-api  GET /v1/invoices/inv-3003 200 6ms trace=tr-2007
+2026-11-16T10:00:58.774Z ERROR billing-api  Ledger write failed invoice_id=inv-3003 attempt=1 trace=tr-2008
+2026-11-16T10:00:58.775Z ERROR billing-api  ledger.WriteError: serialization failure retryable=true
+2026-11-16T10:00:58.775Z ERROR billing-api  at billing/internal/ledger/store.go:206
+2026-11-16T10:00:59.040Z INFO  billing-api  Ledger write retried invoice_id=inv-3003 attempt=2
+2026-11-16T10:01:05.338Z INFO  billing-api  GET /v1/invoices 200 9ms trace=tr-2009
+2026-11-16T10:01:12.700Z INFO  billing-api  Health check ok component=billing-api
+2026-11-16T10:01:18.155Z INFO  billing-api  Graceful shutdown starting
+2026-11-16T10:01:18.310Z INFO  billing-api  Server stopped

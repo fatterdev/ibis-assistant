@@ -1,0 +1,45 @@
+{
+  "info": {
+    "id": "ses_opencode_timed",
+    "title": "Widen the retry predicate",
+    "directory": "C:\\devsrc\\ibis",
+    "time": { "created": 1795168740000, "updated": 1795169160000 }
+  },
+  "messages": [
+    {
+      "info": {
+        "id": "msg_u1",
+        "sessionID": "ses_opencode_timed",
+        "role": "user",
+        "time": { "created": 1795168800000 }
+      },
+      "parts": [
+        {
+          "id": "prt_u1",
+          "sessionID": "ses_opencode_timed",
+          "messageID": "msg_u1",
+          "type": "text",
+          "text": "The consolidation retry test is flaky; widen the retry predicate."
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_a1",
+        "sessionID": "ses_opencode_timed",
+        "role": "assistant",
+        "finish": "stop",
+        "time": { "created": 1795168860000, "completed": 1795169160000 }
+      },
+      "parts": [
+        {
+          "id": "prt_a1",
+          "sessionID": "ses_opencode_timed",
+          "messageID": "msg_a1",
+          "type": "text",
+          "text": "Widened the predicate; the retry suite passes."
+        }
+      ]
+    }
+  ]
+}

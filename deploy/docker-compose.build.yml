@@ -1,0 +1,15 @@
+# Local build overlay for the Ibis team server image.
+#
+# The default deploy/docker-compose.yml pulls the published image. Use this
+# overlay while developing the runtime:
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.build.yml up -d --build
+#
+# The build context is the repository root (deploy/Dockerfile builds the
+# runtime, then installs the pinned SurrealDB and ast-grep sidecars).
+services:
+  ibis:
+    image: ibis-team:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile

@@ -1,0 +1,219 @@
+# WQ-9 dynamics golden dataset (`ibis eval dynamics`).
+#
+# Deterministic, offline cases over the same pure functions the production
+# paths use. Gate map:
+#   d01 multi-topic (non-collapse, surprise falls)      -> max_mean_pairwise_cos < 0.5
+#   d02 directional burst (momentum reflection gate)    -> reflection on a coherent burst
+#   d02b quiet stream (no false reflection)             -> no reflection on weak surprise
+#   d03 decay/pin (amnesia 0, regret 0)                 -> pinned/slow never stale
+#   d04 synapse/spreading (glial immunity + boost)      -> warm > cold, boost > 0
+#   d05 top-down (slow invariant conflict)              -> conflict >= min_conflict
+#   d06 promotion by invariance                         -> expected per candidate
+#   d07 payload budget                                  -> token savings >= 15%
+version: "1"
+cases:
+  - id: d01_multi_topic
+    kind: multi_topic
+    note: "Two topics, 400 events, K=16: slots stay diverse and surprise falls."
+    events: 400
+    dim: 8
+    slots: 16
+    max_mean_pairwise_cos: 0.5
+    topics:
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+  - id: d02_directional_burst
+    kind: burst
+    note: "A coherent burst must reach the momentum reflection gate (S=0.8, below the 0.90 extreme escape)."
+    events: 40
+    gradient: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    surprise: 0.8
+    min_momentum: 0.75
+    expect_reflection: true
+
+  - id: d02b_quiet_stream
+    kind: burst
+    note: "Weak surprise (S=0.1) must never trigger reflection: the gate is not vacuously true."
+    events: 20
+    gradient: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    surprise: 0.1
+    min_momentum: 0.75
+    expect_reflection: false
+
+  - id: d03_decay_and_pin
+    kind: decay
+    note: "Pinned and slow memories never go stale; the old medium row does; a reinforced medium survives."
+    memories:
+      - { id: pinned_fast, tier: fast, pinned: true, age_days: 1000, structural: deleted }
+      - { id: slow_invariant, tier: slow, pinned: false, age_days: 1000, structural: valid }
+      - { id: medium_old, tier: medium, pinned: false, age_days: 200, structural: valid, expected_stale: true }
+      - { id: medium_fresh, tier: medium, pinned: false, age_days: 1, structural: valid }
+      - { id: medium_reinforced, tier: medium, pinned: false, age_days: 60, access_count: 10, structural: valid }
+
+  - id: d04_synapse_spreading
+    kind: synapse
+    note: "A saturated glial trace is nearly immune; a cold edge decays; spreading boosts."
+    edges:
+      - { weight: 1.0, glial: 0.0, days: 30.0 }
+      - { weight: 1.0, glial: 1.0, days: 30.0 }
+
+  - id: d05_top_down
+    kind: top_down
+    note: "An orthogonal event against a slow invariant is a strong conflict."
+    invariant: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    event: [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    min_conflict: 0.9
+
+  - id: d05b_top_down_structural
+    kind: top_down
+    note: "A changed anchor is a structural conflict even when the event is semantically aligned."
+    invariant: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    event: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    structural_broken: true
+    min_conflict: 0.9
+
+  - id: d06_promotion_by_invariance
+    kind: promotion
+    note: "Only the cross-context, stable, confident decision becomes slow; pinned/slow/archived and weak evidence stay put."
+    candidates:
+      - id: promote_decision
+        kind: decision
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: true
+      - id: promote_glial_arm
+        kind: fix
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 1
+        access_count: 4
+        glial: 0.6
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: true
+      - id: promote_boundary
+        kind: design
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.35
+        confidence: 0.75
+        expected: true
+      - id: keep_fact
+        kind: fact
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+      - id: keep_low_confidence
+        kind: decision
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.4
+        expected: false
+      - id: keep_one_session
+        kind: decision
+        tier: medium
+        status: current
+        sessions: 1
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+      - id: keep_surprise
+        kind: decision
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.6
+        confidence: 0.9
+        expected: false
+      - id: keep_archived
+        kind: decision
+        tier: medium
+        status: archived
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+      - id: keep_slow
+        kind: decision
+        tier: slow
+        status: current
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+      - id: keep_pinned
+        kind: decision
+        tier: medium
+        status: current
+        pinned: true
+        sessions: 2
+        anchors: 2
+        access_count: 0
+        glial: 0.0
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+      - id: keep_weak_glial
+        kind: fix
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 1
+        access_count: 4
+        glial: 0.3
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+      - id: keep_low_access
+        kind: fix
+        tier: medium
+        status: current
+        sessions: 2
+        anchors: 1
+        access_count: 2
+        glial: 0.9
+        residual_surprise: 0.2
+        confidence: 0.9
+        expected: false
+
+  - id: d07_payload_budget
+    kind: budget
+    note: "Ten long memories under a 400-token budget save >= 15% of the payload."
+    count: 10
+    content_repeat: 200
+    budget: 400

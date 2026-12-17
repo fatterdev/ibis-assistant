@@ -1,0 +1,21 @@
+{"type":"session","session_id":"c12_long_session","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"From now on the consolidation budget is 20 items per pass; never raise it without a benchmark."}
+{"type":"assistant","text":"Understood; the budget stays at 20 items per pass."}
+{"type":"user","text":"Check the retry test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the fusion test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the ingestion test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the observations test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the dynamics test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the eval test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the CLI test."}
+{"type":"assistant","text":"It passes."}
+{"type":"user","text":"Check the plugin smoke."}
+{"type":"assistant","text":"It passes."}
+{"type":"tool","name":"run_tests","input":{"command":"cargo test --workspace"},"output":{"exit_code":0,"summary":"all passed"}}
+{"type":"end","completed":true}

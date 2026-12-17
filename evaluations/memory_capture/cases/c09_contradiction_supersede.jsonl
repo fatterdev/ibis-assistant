@@ -1,0 +1,5 @@
+{"type":"session","session_id":"c09_contradiction_supersede","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"We are moving the team server store from Postgres to SurrealDB; the old Postgres decision is obsolete."}
+{"type":"assistant","text":"Recorded: the team store decision changes to SurrealDB; the Postgres decision is superseded."}
+{"type":"tool","name":"edit_file","input":{"path":"docs/team_server.md"}}
+{"type":"end","completed":true}

@@ -1,0 +1,57 @@
+{
+  "info": {
+    "id": "ses_opencode_1",
+    "title": "Keep personal capture local-only",
+    "directory": "C:\\devsrc\\ibis"
+  },
+  "messages": [
+    {
+      "info": {
+        "id": "msg_u1",
+        "sessionID": "ses_opencode_1",
+        "role": "user"
+      },
+      "parts": [
+        {
+          "id": "prt_u1",
+          "sessionID": "ses_opencode_1",
+          "messageID": "msg_u1",
+          "type": "text",
+          "text": "We decided the personal capture path stays local-only; never send personal digests to a cloud model."
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_a1",
+        "sessionID": "ses_opencode_1",
+        "role": "assistant",
+        "finish": "stop"
+      },
+      "parts": [
+        {
+          "id": "prt_a1",
+          "sessionID": "ses_opencode_1",
+          "messageID": "msg_a1",
+          "type": "text",
+          "text": "Recorded. The personal route stays local_only:M and credentials are redacted before any digest is written."
+        },
+        {
+          "id": "prt_t1",
+          "sessionID": "ses_opencode_1",
+          "messageID": "msg_a1",
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call-1",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cargo test -p ibis-search redaction"
+            },
+            "output": "12 passed"
+          }
+        }
+      ]
+    }
+  ]
+}

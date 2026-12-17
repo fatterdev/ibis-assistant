@@ -1,0 +1,5 @@
+{"type":"session","session_id":"c11_multilingual_it","harness":"synthetic","project":"ibis"}
+{"type":"user","text":"Da ora in poi non riprovare una scrittura più di 3 volte dopo un conflitto di transazione; segnala il conflitto."}
+{"type":"assistant","text":"Inteso: dopo tre conflitti la scrittura fallisce e il conflitto viene segnalato."}
+{"type":"tool","name":"edit_file","input":{"path":"crates/ibis-db/src/exec.rs"}}
+{"type":"end","completed":true}

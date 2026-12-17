@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "rule",
+    "title": "WQ-9 enforce order",
+    "content": "Enforce memory dynamics one subsystem at a time in this order: ingest, retrieval, promotion, decay_sweep. Keep the other three off and observe each step for 48-72 hours before the next flip."
+  },
+  {
+    "kind": "constraint",
+    "title": "Shadow store isolation",
+    "content": "The WQ-9 shadow store is C:\\Users\\fabio\\.local\\share\\opencode\\ibis-shadow-wq9 with IBIS_DATA_DIR set to that directory, HTTP MCP on 127.0.0.1:3031 and SurrealDB on 127.0.0.1:18011. Never point the shadow profile at a personal Ibis store."
+  },
+  {
+    "kind": "fact",
+    "title": "A1 retrieval gate",
+    "content": "The A1 retrieval eval must stay at 21/21 cases with MRR 0.952381, recall@5 0.976190 and recall@15 1.0. Run: ibis eval retrieval --dataset evaluations/retrieval/dataset.yaml --embedder offline --min-recall-5 0.75."
+  },
+  {
+    "kind": "constraint",
+    "title": "MCP surface is additive",
+    "content": "The MCP surface has 63 tools. Changes must be additive: update registry.rs, tool_contract_test.rs and tests/fixtures/discovery_tools.json in the same commit; never remove or rename a tool."
+  },
+  {
+    "kind": "rule",
+    "title": "Dynamics eval gate",
+    "content": "The WQ-9 dynamics eval gate is: amnesia 0, unexpected medium stale 0, decay regret < 2%, token savings >= 15%, promotion acceptance 12/12 and non-collapse. Run: ibis eval dynamics --dataset evaluations/memory/dynamics.yaml."
+  },
+  {
+    "kind": "fact",
+    "title": "Decay sweep budget",
+    "content": "The daily decay_sweep processes 500 rows per batch, must finish 10k rows in under 2 seconds, is idempotent, and never marks pinned or slow memories stale."
+  },
+  {
+    "kind": "fact",
+    "title": "Payload budgets",
+    "content": "MCP payload budgets are session_context_max_tokens=4000, memory_search_max_tokens=2000 and memory_expand_max_tokens=4000. The budgets are enforce-only; shadow and off never truncate."
+  },
+  {
+    "kind": "gotcha",
+    "title": "OpenCode plugin fails open",
+    "content": "The ibis-dynamics OpenCode plugin fails open: a missing CLI, a stopped daemon or an old ibis binary without --workspace/--limit/--max-chars produces no recall block but never blocks the session. Check the daemon and IBIS_BIN when recall is empty."
+  },
+  {
+    "kind": "constraint",
+    "title": "Live test database",
+    "content": "Live Ibis tests use SurrealDB 4.0.0 on ws://127.0.0.1:38000 with a scratch surrealkv directory. The shadow store on 18011 is for the shadow window and must not be used by tests."
+  },
+  {
+    "kind": "rule",
+    "title": "No push and one commit per task",
+    "content": "The WQ-9 follow-up work is local only: no push, one commit per task, an evidence document per task, and the tree must compile and pass the gates before each commit."
+  },
+  {
+    "kind": "gotcha",
+    "title": "Do not edit another agent's files",
+    "content": "In the WQ-9 follow-up wave, subagent A owns T3.5 files (decay, sweep, synapse, repo, access, schema, tasks, consolidation, server main) and subagent B owns T5.1 eval. Operational work must not edit those files."
+  },
+  {
+    "kind": "decision",
+    "title": "Shadow rollback",
+    "content": "Rollback for the shadow window is memory.dynamics.mode=shadow (or off) plus a daemon restart, or removing the shadow plugin entry from opencode.jsonc. The isolated store is kept for post-mortem; no personal store is involved."
+  }
+]

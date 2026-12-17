@@ -1,0 +1,25 @@
+[package]
+name = "ibis-optimization"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+chrono.workspace = true
+ibis-ai.workspace = true
+ibis-core.workspace = true
+ibis-db.workspace = true
+ibis-search.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+surrealdb = { version = "4.0.0", features = ["protocol-ws"] }
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

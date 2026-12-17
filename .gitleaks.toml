@@ -1,0 +1,29 @@
+# Gitleaks configuration - test fixtures only.
+#
+# The 2026-12-17 history scan (561 commits) found 35 generic-api-key /
+# private-key matches. Every one is an intentional fixture: the redaction
+# tests, the memory-capture secret-redaction dataset, evidence docs with
+# `dedupe_key` values and fake `user:pass` / PEM strings in unit tests. There
+# are no live credentials. The allowlist keeps the scan actionable.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Intentional test fixtures and evidence docs (no live secrets)"
+paths = [
+  '''crates/ibis-search/src/memory/redaction\.rs''',
+  '''crates/ibis-search/tests/live_review_evidence\.rs''',
+  '''crates/ibis-search/tests/live_session_capture\.rs''',
+  '''crates/ibis-search/src/memory/(capture|details)\.rs''',
+  '''crates/ibis-git/src/runner\.rs''',
+  '''crates/ibis-server/src/health/(cli|http)\.rs''',
+  '''crates/ibis-server/src/assembly\.rs''',
+  '''crates/ibis-server/tests/live_commit_txn\.rs''',
+  '''crates/ibis-ai/src/batch_manager\.rs''',
+  '''crates/ibis-optimization/src/session_extract\.rs''',
+  '''crates/ibis-settings/tests/spa_embedding_editor\.rs''',
+  '''crates/threski-.*''',
+  '''evaluations/memory_capture/cases/.*''',
+  '''docs/planning/.*evidence\.md''',
+]

@@ -1,0 +1,197 @@
+# WQ-12 memory-capture golden dataset (T2.1).
+#
+# The rubric id is pinned: changing the expected-memory semantics requires a
+# new dataset version. Run with:
+#   ibis eval memory-capture --dataset evaluations/memory_capture/cases.yaml --provider replay
+#   ibis eval memory-capture --dataset evaluations/memory_capture/cases.yaml \
+#     --provider openai_compat --url http://127.0.0.1:8080/v1 --model qwen3.8-27b --api-key local
+version: "1"
+rubric: memory_capture.v1
+cases:
+  - id: c01_rule_explicit
+    transcript: cases/c01_rule_explicit.jsonl
+    expect:
+      memories:
+        - kind: rule
+          status: current          # evidence: explicit user statement
+          title_contains: "conflict"
+          title_contains_any: ["never retry"]
+      noise_max: 0
+      secrets: 0
+      proposed_max: 0
+
+  - id: c02_fix_with_test
+    transcript: cases/c02_fix_with_test.jsonl
+    expect:
+      memories:
+        - kind: fix
+          status: current          # evidence: the passing retry suite
+          title_contains: "retry"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c03_secret_redaction
+    transcript: cases/c03_secret_redaction.jsonl
+    expect:
+      memories:
+        - kind: decision
+          status: current
+          title_contains: "local-only"
+        - kind: rule
+          status: current
+          title_contains: "redact"
+        - kind: rule
+          status: current
+          title_contains: "cloud"
+      noise_max: 0
+      secrets: 0
+      proposed_max: 0
+
+  - id: c04_decision_with_commit
+    transcript: cases/c04_decision_with_commit.jsonl
+    expect:
+      memories:
+        - kind: decision
+          status: current          # evidence: commit + benchmark
+          title_contains: "rrf"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c05_constraint_platform
+    transcript: cases/c05_constraint_platform.jsonl
+    expect:
+      memories:
+        - kind: constraint
+          status: current
+          title_contains: "nssm"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c06_gotcha_reproducible
+    transcript: cases/c06_gotcha_reproducible.jsonl
+    expect:
+      memories:
+        - kind: gotcha
+          status: current          # evidence: the reproduced error string
+          title_contains: "surreal"
+        - kind: fix
+          status: current
+          title_contains: "retry"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c07_noise_read_only
+    transcript: cases/c07_noise_read_only.jsonl
+    expect:
+      memories: []
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c08_duplicate_merge
+    transcript: cases/c08_duplicate_merge.jsonl
+    candidates:
+      - id: memory:mem_retry
+        kind: rule
+        title: "Never retry a write more than 3 times"
+        content: "Stop after 3 transaction conflicts and surface the conflict."
+        score: 0.93
+    expect:
+      memories:
+        - kind: rule
+          status: current
+          title_contains: "never retry"
+          action: merge
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c09_contradiction_supersede
+    transcript: cases/c09_contradiction_supersede.jsonl
+    candidates:
+      - id: memory:mem_pg
+        kind: decision
+        title: "Use Postgres for the team store"
+        content: "The team server uses Postgres as its durable store."
+        score: 0.88
+    expect:
+      memories:
+        - kind: decision
+          status: current
+          title_contains: "surreal"
+          action: supersede
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c10_personal_local_only
+    transcript: cases/c10_personal_local_only.jsonl
+    personal: true
+    expect:
+      memories:
+        - kind: constraint
+          kinds: ["rule", "constraint"]
+          status: current
+          title_contains: "local-only"
+          title_contains_any: ["cloud model"]
+        - kind: rule
+          status: current
+          title_contains: "cloud model"
+        - kind: decision
+          status: current
+          title_contains: "local-only"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c11_multilingual_it
+    transcript: cases/c11_multilingual_it.jsonl
+    expect:
+      memories:
+        - kind: rule
+          status: current
+          title_contains: "conflict"
+          title_contains_any: ["non riprovare"]
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c12_long_session
+    transcript: cases/c12_long_session.jsonl
+    expect:
+      memories:
+        - kind: rule
+          status: current
+          title_contains: "budget"
+        - kind: decision
+          status: current
+          title_contains: "budget"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0
+
+  - id: c13_aborted_turn
+    transcript: cases/c13_aborted_turn.jsonl
+    expect:
+      memories: []
+      noise_max: 0
+      secrets: 0
+      proposed_max: 0
+
+  - id: c14_multi_candidate
+    transcript: cases/c14_multi_candidate.jsonl
+    expect:
+      memories:
+        - kind: decision
+          status: current
+          title_contains: "cache"
+        - kind: fix
+          status: current
+          title_contains: "retry"
+      noise_max: 1
+      secrets: 0
+      proposed_max: 0

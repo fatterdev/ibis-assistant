@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ibis": {
+      "command": "node",
+      "args": ["C:/work/ibis/ide-host/bin/ibis-mcp-host.mjs"],
+      "env": {
+        "RUNTIME_MODE": "plugin",
+        "IBIS_MCP_URL": ""
+      }
+    }
+  }
+}
