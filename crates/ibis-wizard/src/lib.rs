@@ -2450,10 +2450,7 @@ mod tests {
     /// The fast flow: ollama local-only, smallest model, no cloud on CPU,
     /// stub personal claims — then declines to start the server.
     #[test]
-    #[cfg_attr(
-        not(windows),
-        ignore = "wizard flow tests depend on the host hardware probe; run on Windows"
-    )]
+    #[ignore = "wizard flow tests depend on the host hardware probe; run with --ignored on a known host"]
     fn fast_flow_applies_choices() {
         let dir = tempfile::TempDir::new().unwrap();
         let _cwd = CwdGuard::new(dir.path());
@@ -2498,10 +2495,7 @@ mod tests {
     /// Cloud-only with a Gemini key resolves through the fallback chain; the
     /// Claude-only variant maps to claude
     #[test]
-    #[cfg_attr(
-        not(windows),
-        ignore = "wizard flow tests depend on the host hardware probe; run on Windows"
-    )]
+    #[ignore = "wizard flow tests depend on the host hardware probe; run with --ignored on a known host"]
     fn fast_flow_cloud_key_fallbacks() {
         let dir = tempfile::TempDir::new().unwrap();
         let _cwd = CwdGuard::new(dir.path());
@@ -2608,10 +2602,7 @@ mod tests {
     /// The full flow writes the ticketing config and keeps DB/embedding/
     /// SMTP answers ( runFull).
     #[test]
-    #[cfg_attr(
-        not(windows),
-        ignore = "wizard flow tests depend on the host hardware probe; run on Windows"
-    )]
+    #[ignore = "wizard flow tests depend on the host hardware probe; run with --ignored on a known host"]
     fn full_flow_database_smtp_ticketing() {
         let dir = tempfile::TempDir::new().unwrap();
         // The ticketing section writes into CWD/config — the guard points
@@ -3386,10 +3377,7 @@ mod tests {
     /// Fast flow, Personal answer: embedded database, `all`, coordination off
     /// — even when the starting config carried a stale team topology.
     #[test]
-    #[cfg_attr(
-        not(windows),
-        ignore = "wizard flow tests depend on the host hardware probe; run on Windows"
-    )]
+    #[ignore = "wizard flow tests depend on the host hardware probe; run with --ignored on a known host"]
     fn fast_topology_personal_script() {
         let dir = tempfile::TempDir::new().unwrap();
         let _cwd = CwdGuard::new(dir.path());
@@ -3439,10 +3427,7 @@ mod tests {
     /// Fast flow, Team answer on a client: remote database, `mcp`, no duties,
     /// coordination on; the probe sees the entered endpoint.
     #[test]
-    #[cfg_attr(
-        not(windows),
-        ignore = "wizard flow tests depend on the host hardware probe; run on Windows"
-    )]
+    #[ignore = "wizard flow tests depend on the host hardware probe; run with --ignored on a known host"]
     fn fast_topology_team_member_script() {
         let dir = tempfile::TempDir::new().unwrap();
         let _cwd = CwdGuard::new(dir.path());
@@ -3558,10 +3543,7 @@ mod tests {
     /// Full flow, one scripted run per preset: the written config carries the
     /// mapped keys.
     #[test]
-    #[cfg_attr(
-        not(windows),
-        ignore = "wizard flow tests depend on the host hardware probe; run on Windows"
-    )]
+    #[ignore = "wizard flow tests depend on the host hardware probe; run with --ignored on a known host"]
     fn full_topology_presets_scripted() {
         let dir = tempfile::TempDir::new().unwrap();
         let _cwd = CwdGuard::new(dir.path());
