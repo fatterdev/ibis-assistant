@@ -23,6 +23,11 @@ jobs:
           # Authenticated GitHub API for SurrealDB/ast-grep sidecars when the
           # e2e gate seeds them beside the binary (anonymous calls hit 403).
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The workspace links many large test binaries; cap parallelism and
+          # drop test debug info so the runner's 7 GB RAM cannot OOM-kill `ld`
+          # with SIGBUS during the link step.
+          CARGO_BUILD_JOBS: "2"
+          CARGO_PROFILE_TEST_DEBUG: "0"
         run: cargo test --workspace
       - run: cargo build --workspace
 
